@@ -1,0 +1,27 @@
+/* HÜTTL des Monats – lädt das aktuelle Modell in den Website-Block.
+   Einbindung (einmalig, z. B. im TYPO3-HTML-Element):
+     <div data-hdm-block hidden> … Layout (nach Abstimmung) mit data-hdm="modell|preis|uvp|ersparnis|usp1|usp2|usp3|monat|bis|link|bild" … </div>
+     <script src="https://<konto>.github.io/<repo>/hdm.js" defer></script>
+   Ist für den Monat nichts freigegeben, bleibt der Block unsichtbar. Keine Cookies, kein Tracking. */
+(function () {
+  var basis = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
+  var eur = function (n) { return n == null ? '' : n.toLocaleString('de-DE') + ' €'; };
+  var datum = function (s) { var p = (s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; };
+  fetch(basis + 'aktuell.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || d.leer) return;
+    var werte = {
+      modell: d.modell, preis: eur(d.angebotspreis), uvp: eur(d.uvp), ersparnis: eur(d.ersparnis),
+      usp1: d.usps[0], usp2: d.usps[1], usp3: d.usps[2], monat: (d.monatsname || '').split(' ')[0], bis: datum(d.bis),
+    };
+    document.querySelectorAll('[data-hdm-block]').forEach(function (b) {
+      b.querySelectorAll('[data-hdm]').forEach(function (el) {
+        var k = el.getAttribute('data-hdm');
+        if (k === 'bild') { el.src = basis + d.bild; el.alt = d.modell; }
+        else if (k === 'link') el.href = d.link;
+        else if (k in werte) el.textContent = werte[k];
+      });
+      if (d.kiErzeugt) { var ki = document.createElement('small'); ki.textContent = 'Mit KI erstellt'; ki.className = 'hdm-ki'; b.appendChild(ki); }
+      b.hidden = false;
+    });
+  }).catch(function () {});
+})();
