@@ -6,14 +6,16 @@
       "salt": "kZtnZLblo0174m6BFphnUA==",
       "iv": "X2+ID0qnIhI4g6lT",
       "iter": 600000,
-      "ct": "NIDIUXFMpbzRJUpuqyAu0xc/dnJUcoyfTNJELF0jNMVrQovdRnFQTPAeq6OoSJ2+TZI8MHIgwPy1YAihonKVTrQputAcKgHWT0O0A3lQnXm9C3hjYtUy/tTqua1BXVcUqNfN+LpNlTLc9mv00A=="
+      "ct": "NIDIUXFMpbzRJUpuqyAu0xc/dnJUcoyfTNJELF0jNMVrQovdRnFQTPAeq6OoSJ2+TZI8MHIgwPy1YAihonKVTrQputAcKgHWT0O0A3lQnXm9C3hjYtUy/tTqua1BXVcUqNfN+LpNlTLc9mv00A==",
+      "anHash": "edd64e0c435cf42fc250c83dcb7589e589278b4c5b94ce9021b9b20e28035800"
     },
     "huettl": {
       "name": "Andreas",
       "salt": "WZOJnEInMIYh+kc8F92tcQ==",
       "iv": "i3RSxFA9t6eV6Xtr",
       "iter": 600000,
-      "ct": "eKy/FICB1dpripId+TDR90A8eGIzi6avIl4Cq8YsbteOHQg6c/zz5s8sI53etWt4xs+0pFS/ffPQwJ5wBrVUSmmJvnvJFZ+o0pjY2ELi9dV1hlqb+X5MlE8K4W2Pp3lSLaah9q/pmOocVxZ5Og=="
+      "ct": "eKy/FICB1dpripId+TDR90A8eGIzi6avIl4Cq8YsbteOHQg6c/zz5s8sI53etWt4xs+0pFS/ffPQwJ5wBrVUSmmJvnvJFZ+o0pjY2ELi9dV1hlqb+X5MlE8K4W2Pp3lSLaah9q/pmOocVxZ5Og==",
+      "anHash": "44425514940f1a98d80d03fa4bf71a72c7835daf1ad9732887631f22d1a82b0d"
     }
   },
   "einladungen": {
@@ -23,11 +25,11 @@
       "iter": 600000,
       "ct": "AAAA",
       "name": "Systemtest",
-      "an": "info@jennmade.de",
       "von": "Systemtest",
       "lesen": false,
       "test": true,
-      "ablauf": "2026-12-12T15:39:44.200Z"
+      "ablauf": "2026-12-12T15:39:44.200Z",
+      "anHash": "edd64e0c435cf42fc250c83dcb7589e589278b4c5b94ce9021b9b20e28035800"
     },
     "9f6f608d61fe018289b80786285b3b8adb8b74ab3bc5ca5fc028aa964200a47b": {
       "salt": "F6FENiBjDvxfmCZpNWve/A==",
@@ -35,12 +37,12 @@
       "iter": 600000,
       "ct": "PjTTfGYjzwls+w4asu7MGA42gys4Say0VhyNEzsG0uRmmMyDMSz0hELKcWkgxeprQYUWDfzDBPROAxSQxSiEATnBmCRWeK8D0iIOBLTIOYiYHetN8EkG7FIdxK0OPx9p6jvyQ8xad6EWtmPlLkmfhVVAlyHEuVhoqHbA5684LXUiJh2cHDlFmzzTGFSlEgWQIY3N9xKQf8iJOFQhC9UEKHXBJN1WpBYWRppsihjfyypCxzJHShdgJ+aqTHtfZRQ3TgtAZ31p0LsbrenuOCjYJxWrGkUtpj8NvoqTXXj/sQ==",
       "name": "Michael",
-      "an": "m.huettl@huettlrent.de",
       "von": "Admin",
       "lesen": true,
       "test": false,
       "benachrichtigen": false,
-      "ablauf": "2026-12-12T20:58:55.020Z"
+      "ablauf": "2026-12-12T20:58:55.020Z",
+      "anHash": "ec4a42bbf7d9b8e838b1e5c9c11c491d122001728b678a8a27ddb856954c654e"
     },
     "621f26154efcbe2257ed4b9a30b6a74b9c039f68faa38ec7f7f74f131fcefb48": {
       "salt": "YAWp7AhSdq9PudyYwzck3A==",
@@ -48,12 +50,12 @@
       "iter": 600000,
       "ct": "w27y8+Wx6otMbVP/S4l0Vl/Sn1+lYNpje5iYX37QeS+M7LQSPc35ziKJLbCOFqs7wVZX9X9/WPiuB8NNvT/3ITtp7c4RjS7mL2wrnSUN4QS0Iz5wr+TvWQnqdR9rTj7oqvsVudEthOImG57h1N+fZit2cLU0ZTd/OBy1RMvio0bMDlVAxjWPlEp5dO0KyqjFgCtRm9c0G30yQaW9vGnphRB+e/dI2mNcG3J1qdQal3OJh/Gzx7NvVD1SeZ3qYB6Eau51rtOx4houIi6OoNKHJOcKnwrF1sVwRnHEUaxNbg==",
       "name": "Thomas",
-      "an": "t.moeller@huettlrent.de",
       "von": "Admin",
       "lesen": true,
       "test": false,
       "benachrichtigen": false,
-      "ablauf": "2026-12-12T20:59:12.095Z"
+      "ablauf": "2026-12-12T20:59:12.095Z",
+      "anHash": "53902298c52be415db9f6576df10026b68fc6b8eb246c61380504c55089811da"
     }
   },
   "lesepaket": {

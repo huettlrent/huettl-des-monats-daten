@@ -161,6 +161,9 @@ button.sek{padding:12px 20px}
     <div style="text-align:center;font-weight:700;margin-bottom:2px">Hallo! Schön, dass du da bist.</div>
     <div style="text-align:center;font-size:11px;color:#666;margin-bottom:12px">Illustration mit KI erstellt</div>
     <h2>Anmelden</h2>
+    <label for="mail">E-Mail</label>
+    <input id="mail" type="email" autocomplete="username" inputmode="email" placeholder="name@huettlrent.de">
+    <p class="hint" style="margin:4px 0 10px">Neu: Bitte die E-Mail-Adresse eingeben, an die deine Einladung ging – das Passwort bleibt gleich.</p>
     <label for="pw">Passwort</label>
     <input id="pw" type="password" autocomplete="current-password">
     <div class="leiste"><button id="anmelden">Anmelden</button></div>
@@ -374,8 +377,12 @@ async function anmelden() {
   $('loginfehler').hidden = true; $('anmelden').disabled = true;
   try {
     const z = await (await fetch('zugang.json', { cache: 'no-store' })).json();
-    const pw = $('pw').value;
-    for (const [rolle, eintrag] of Object.entries(z.rollen)) {
+    const pw = $('pw').value, mail = $('mail').value.trim().toLowerCase();
+    if (!mail || !mail.includes('@')) throw new Error('Bitte deine E-Mail-Adresse eingeben.');
+    const mh = await sha(mail), alle = Object.entries(z.rollen);
+    // Nur Zugänge mit passender E-Mail prüfen (ältere Einträge ohne Prüfwert bleiben übergangsweise möglich)
+    const kandidaten = alle.filter(([, e]) => e.anHash === mh || !e.anHash);
+    for (const [rolle, eintrag] of kandidaten) {
       try {
         if (eintrag.zweifaktor) {
           // Zwei-Faktor: erst Passwort prüfen, dann Fingerabdruck / Face ID / Gerätecode
@@ -387,8 +394,9 @@ async function anmelden() {
         ROLLE = eintrag.name || rolle; LESEN = !!eintrag.lesen; ROLLENKEY = rolle; TESTZUGANG = !!eintrag.test; ZF = !!eintrag.zweifaktor; break;
       } catch (err) { if (eintrag.zweifaktor && /NotAllowed|abgebrochen|unterstützt/i.test(err.name + err.message)) throw new Error('Zwei-Faktor-Bestätigung abgebrochen oder auf diesem Gerät nicht möglich. Bitte das Gerät verwenden, mit dem der Schutz eingerichtet wurde.'); }
     }
-    if (!TOKEN) throw new Error('Passwort falsch.');
+    if (!TOKEN) throw new Error('E-Mail oder Passwort falsch.');
     if (ROLLE === 'Admin') ADMINKEY = await adminSchluessel($('pw').value);
+    try { localStorage.setItem('hdm-mail', mail); } catch {}
     sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN }));
     start();
   } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
@@ -396,6 +404,8 @@ async function anmelden() {
 }
 $('anmelden').onclick = anmelden;
 $('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') anmelden(); });
+$('mail').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pw').focus(); });
+try { const m = localStorage.getItem('hdm-mail'); if (m) $('mail').value = m; } catch {}
 
 // ---------- GitHub ----------
 async function gh(pfad, opt = {}) {
