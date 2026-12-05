@@ -35,7 +35,7 @@ button:disabled{opacity:.5;cursor:wait}
 .verlauf table{border-collapse:collapse}.verlauf td,.verlauf th{border:1px solid #ddd;padding:4px 8px}
 .login{max-width:420px;margin:12vh auto}
 #lade{position:fixed;right:14px;bottom:14px;background:#111;color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none}
-@media(max-width:640px){.zwei{grid-template-columns:1fr}main{padding:12px}.leiste button{flex:1 1 100%}}
+@media(max-width:640px){.monate button{flex:1 1 calc(50% - 8px);padding:9px 6px;font-size:14px}.monate .badge{margin-left:4px}.zwei{grid-template-columns:1fr}main{padding:12px}.leiste button{flex:1 1 100%}}
 body.test header{background:repeating-linear-gradient(-45deg,#e07b00 0 18px,#c96d00 18px 36px)}
 body.test header b{color:#111}
 body.test .k{border:3px dashed #e07b00}
@@ -59,6 +59,7 @@ body.test #testband{display:block}
 </main>
 
 <main id="app" hidden>
+  <div class="k" id="motivator" style="background:linear-gradient(135deg,#1d1f1b,#2c3228);color:#fff"></div>
   <div class="k">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Monat wählen</h2>
       <label style="display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:#111;cursor:pointer"><input type="checkbox" id="testmodus" style="width:22px;height:22px"> Testmodus</label></div>
@@ -108,6 +109,13 @@ body.test #testband{display:block}
     <p class="hint" id="kistand">Freistellen eines echten Fotos ist keine KI-Erzeugung – dann bleibt „Nein“. Sobald z. B. ein KI-Bild, ein KI-Video oder eine KI-Stimme dazukommt: hier auswählen. Die Kennzeichnung erscheint dann auf Post, Story, Reel, Caption und Website.</p>
     <h3>Verlauf &amp; Vorschau</h3>
     <div class="verlauf" id="verlauf"></div>
+  </div>
+  <div class="k" id="vorschlag">
+    <h2>💡 Verbesserungsvorschlag</h2>
+    <p class="hint">Was könnte besser, einfacher oder schöner sein? Jede Idee hilft – sie geht direkt an Jennmade.</p>
+    <textarea id="vtext" rows="4" maxlength="2000" placeholder="Meine Idee …"></textarea>
+    <div class="leiste"><button class="sek" id="b-vorschlag">Vorschlag senden</button></div>
+    <div id="vmeldung"></div>
   </div>
   <div class="k" id="admin" hidden>
     <h2>Admin</h2>
@@ -272,6 +280,7 @@ async function lade(still) {
 }
 function zeichne() {
   zeichneMonate();
+  try { zeichneMotivator(); } catch {}
   // bei mehreren Einträgen für denselben Monat: den neuesten mit Vorschau nehmen, sonst den neuesten
   const passend = ISSUES.filter((x) => x.title.includes(MONAT)).sort((a, b) => b.number - a.number);
   AKT = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || ''))) || passend[0] || null;
@@ -422,6 +431,48 @@ $('b-ki').onclick = () => {
   if (!confirm(v === 'nein' ? 'KI-Kennzeichnung entfernen (keine KI-Inhalte)?' : `Als „KI-generiert: ${v}“ kennzeichnen? Das erscheint auf allen Bildern, im Reel, in der Caption und auf der Website.`)) return;
   kommentieren(`ki: ${v}`);
 };
+// ---------- Motivator ----------
+const TIPPS = [
+  'Vorteile mit Zahlen wirken am stärksten – z. B. „10 Jahre Dichtigkeitsgarantie“.',
+  'Je größer die Ersparnis, desto öfter wird das Reel geteilt.',
+  'Vorteile direkt ins Inserat schreiben: „Vorteil 1: …“ – dann übernimmt das System sie automatisch.',
+  'Früh eintragen = mehr Zeit zum Prüfen. Die Ampel zeigt, wie viel Zeit noch bleibt.',
+  'Ein gutes Foto von vorne-schräg mit Deichsel macht den Post am stärksten.',
+  'Im Testmodus kann jeder alles gefahrlos ausprobieren.',
+];
+function zeichneMotivator() {
+  const h = new Date().getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : 'Guten Abend';
+  const monate = monateListe().filter((m) => !istTest(m));
+  let serie = 0; for (const m of monate) { if (statusVon(m)[0] === 'frei') serie++; else break; }
+  const offen = monate.find((m) => statusVon(m)[0] !== 'frei');
+  const a = offen ? ampel(offen) : null;
+  const tipp = TIPPS[Math.floor(Date.now() / 864e5) % TIPPS.length];
+  $('motivator').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+    <div><div style="font:800 20px system-ui">${gruss}${ROLLE ? ', ' + esc(ROLLE) : ''} 👋</div>
+      <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben – stark!` : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
+    ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a ? a[0] : '#9a9a94'};margin-right:8px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
+  </div>
+  <div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`;
+}
+// ---------- Verbesserungsvorschläge ----------
+async function vorschlagIssue() {
+  const l = await gh('/issues?labels=vorschlag&state=open&per_page=5');
+  if (l.length) return l[0];
+  try { await gh('/labels', { method: 'POST', body: JSON.stringify({ name: 'vorschlag', color: '68B42D' }) }); } catch {}
+  return gh('/issues', { method: 'POST', body: JSON.stringify({ title: 'Verbesserungsvorschläge (Dashboard)', labels: ['vorschlag'], body: 'Hier landen Verbesserungsvorschläge aus dem Dashboard.' }) });
+}
+$('b-vorschlag').onclick = async () => {
+  const t = $('vtext').value.trim();
+  if (t.length < 5) return ($('vmeldung').innerHTML = '<div class="fehler">Bitte kurz beschreiben, was besser werden soll.</div>');
+  $('b-vorschlag').disabled = true;
+  try {
+    const i = await vorschlagIssue();
+    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'vorschlag\n\n' + t + signatur() }) });
+    $('vtext').value = ''; $('vmeldung').innerHTML = '<div class="ok">✅ Danke! Dein Vorschlag ist angekommen und geht an Jennmade.</div>';
+  } catch (e) { $('vmeldung').innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
+  $('b-vorschlag').disabled = false;
+};
+
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code) {
   $('login').hidden = true; $('resetseite').hidden = false;
