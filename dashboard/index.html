@@ -277,11 +277,33 @@ button.sek{padding:12px 20px}
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button id="tour-zurueck" class="sek" style="background:transparent;color:#fff;border-color:#888">Zurück</button><button id="tour-weiter">Weiter</button><button id="tour-ende" class="sek" style="background:transparent;color:#bbb;border:0;margin-left:auto">Überspringen</button></div>
   </div>
 </div>
+<div id="frage-modal" hidden style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:8px;max-width:460px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:5px solid #68B42D">
+    <div id="frage-text" style="font-size:17px;line-height:1.5;white-space:pre-line;color:#2A2A2A"></div>
+    <input id="frage-feld" hidden style="margin-top:12px">
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap"><button class="sek" id="frage-nein">Abbrechen</button><button id="frage-ja">Ja, weiter</button></div>
+  </div>
+</div>
 <div id="uhr" style="position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1d1f1b;color:#fff;padding:12px 16px;font:600 15px system-ui;display:none;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.25)"><span style="font-size:22px">⏱</span><div style="flex:1"><div id="uhrtext">Wird verarbeitet …</div><div style="height:6px;background:#444;border-radius:3px;margin-top:6px;overflow:hidden"><div id="uhrbalken" style="height:100%;width:0;background:#FFC20A;transition:width 1s linear"></div></div></div><b id="uhrzeit" style="font-variant-numeric:tabular-nums;color:#FFC20A">0:00</b></div>
 <div id="lade">Wird verarbeitet …</div>
 
 <script>
 const REPO = 'huettlrent/huettl-des-monats', LABEL = 'huettl-des-monats';
+
+// ---------- Eigene Rückfragen (statt Browser-Fenster, die manche Browser/Apps still unterdrücken) ----------
+function frage(text, feld = false, vorgabe = '') {
+  return new Promise((ok) => {
+    const m = $('frage-modal'), f = $('frage-feld');
+    $('frage-text').textContent = text; f.hidden = !feld; f.value = vorgabe;
+    m.hidden = false; m.style.display = 'flex';
+    (feld ? f : $('frage-ja')).focus();
+    const zu = (wert) => { m.hidden = true; m.style.display = 'none'; $('frage-ja').onclick = $('frage-nein').onclick = null; f.onkeydown = null; ok(wert); };
+    $('frage-ja').onclick = () => zu(feld ? f.value : true);
+    $('frage-nein').onclick = () => zu(feld ? null : false);
+    f.onkeydown = (e) => { if (e.key === 'Enter') zu(f.value); };
+  });
+}
+const eingabe = (text, vorgabe = '') => frage(text, true, vorgabe);
 const NAMEN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 let TESTZUGANG = false, ZF = false, ROLLENKEY = null, LESEN = false, TOKEN = null, ROLLE = null, MONAT = null, ISSUES = [], AKT = null, TIMER = null;
 const $ = (id) => document.getElementById(id);
@@ -459,7 +481,7 @@ $('eintragen').onclick = async () => {
   const link = $('link').value.trim();
   if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte den Link aus der Fahrzeugbörse einfügen: caravan-huettl.de/verkauf/fahrzeuge → Fahrzeug öffnen → Adresse kopieren (…/verkauf/fahrzeuge/f/12345).</div>'; return; }
   const v = (id) => $(id).value.trim() || '_No response_';
-  if (AKT && !confirm(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
+  if (AKT && !await frage(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
   const body = `### Monat\n\n${mFormular(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Eingetragen von\n\n${ROLLE}`;
   $('eintragen').disabled = true;
   try {
@@ -471,25 +493,25 @@ $('eintragen').onclick = async () => {
   } catch (e) { $('neumeldung').innerHTML = `<div class="fehler">${e.message}</div>`; }
   $('eintragen').disabled = false;
 };
-$('b-frei').onclick = () => confirm(istTest(MONAT) ? `${mName(MONAT)} freigeben? (Test – erscheint nicht auf der Website.)` : `${mName(MONAT)} freigeben? Dann geht es am 01. automatisch live.`) && kommentieren('freigeben');
+$('b-frei').onclick = async () => await frage(istTest(MONAT) ? `${mName(MONAT)} freigeben? (Test – erscheint nicht auf der Website.)` : `${mName(MONAT)} freigeben? Dann geht es am 01. automatisch live.`) && kommentieren('freigeben');
 $('b-neu').onclick = () => kommentieren('neu');
-$('b-zurueck').onclick = () => confirm('Freigabe wirklich zurückziehen?') && kommentieren('zurückziehen');
+$('b-zurueck').onclick = async () => await frage('Freigabe wirklich zurückziehen?') && kommentieren('zurückziehen');
 $('b-ueber').onclick = async () => {
-  if (!confirm('Das bisherige Fahrzeug für diesen Monat wird ersetzt. Fortfahren?')) return;
-  if (!confirm('Wirklich überschreiben? Eine bestehende Freigabe wird aufgehoben.')) return;
+  if (!await frage('Das bisherige Fahrzeug für diesen Monat wird ersetzt. Fortfahren?')) return;
+  if (!await frage('Wirklich überschreiben? Eine bestehende Freigabe wird aufgehoben.')) return;
   await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'überschreiben' + signatur() }) });
   await new Promise((r) => setTimeout(r, 4000));
   await kommentieren('ja, überschreiben');
 };
-$('b-aendern').onclick = () => {
+$('b-aendern').onclick = async () => {
   const was = $('aw').value, wert = $('awert').value.trim();
   if (!wert) return;
   const name = $('aw').selectedOptions[0].textContent;
   const text = istTest(MONAT) ? `${name} auf „${wert}“ ändern? (Test – nichts geht auf die Website.)` : AKT.frei
     ? `${name} auf „${wert}“ ändern?\n\nDas geht SOFORT LIVE auf der Website und ersetzt den Wert, der sonst automatisch aus dem Inserat gespiegelt wird. Er wird danach nicht mehr vom Inserat überschrieben.\n\nDie Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`
     : `${name} auf „${wert}“ ändern?\n\nDein Wert ersetzt den Wert aus dem Inserat. Die Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`;
-  if (!confirm(text)) return;
-  if (AKT.frei && !istTest(MONAT) && !confirm('Bist du sicher? Die Änderung ist sofort für alle Besucher sichtbar.')) return;
+  if (!await frage(text)) return;
+  if (AKT.frei && !istTest(MONAT) && !await frage('Bist du sicher? Die Änderung ist sofort für alle Besucher sichtbar.')) return;
   kommentieren(was.startsWith('vorteil') ? `${was}: ${wert}` : `${was}: ${wert.replace(/[^0-9]/g, '')}`);
   $('awert').value = '';
 };
@@ -545,27 +567,27 @@ async function adminLaden() {
       '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
       ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
-    if ($('a-alle-sperren')) $('a-alle-sperren').onclick = () => confirm('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && confirm('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
+    if ($('a-alle-sperren')) $('a-alle-sperren').onclick = async () => await frage('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && await frage('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
     $('astand').querySelectorAll('[data-glocke]').forEach((b) => (b.onclick = async () => {
       const ein = !b.dataset.ein; let mail = b.dataset.an;
-      if (ein && !mail) { mail = (prompt(`An welche E-Mail-Adresse sollen ${b.dataset.name} Erinnerungen & Freigabe-Mails bekommen?`) || '').trim(); if (!mail) return; }
-      if (!confirm(`${b.dataset.name}: Erinnerungen & Freigabe-Mails ${ein ? 'EINschalten' : 'AUSschalten'}?`)) return;
+      if (ein && !mail) { mail = (await eingabe(`An welche E-Mail-Adresse sollen ${b.dataset.name} Erinnerungen & Freigabe-Mails bekommen?`) || '').trim(); if (!mail) return; }
+      if (!await frage(`${b.dataset.name}: Erinnerungen & Freigabe-Mails ${ein ? 'EINschalten' : 'AUSschalten'}?`)) return;
       await adminBefehl({ aktion: 'benachrichtigung', rolle: b.dataset.glocke, ein, mail: ein ? mail : undefined }, `Benachrichtigung ${b.dataset.name}`);
     }));
     $('astand').querySelectorAll('[data-pwlink]').forEach((b) => (b.onclick = async () => {
-      const an = prompt(`Link zum Passwort-Setzen für ${b.dataset.name} schicken an (E-Mail):`);
+      const an = await eingabe(`Link zum Passwort-Setzen für ${b.dataset.name} schicken an (E-Mail):`);
       if (!an || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an.trim())) return;
       const code = hex(crypto.getRandomValues(new Uint8Array(32)));
       await adminBefehl({ aktion: 'reset', rolle: b.dataset.pwlink, an: an.trim(), id: await sha(code), blob: await verschluesseln(TOKEN, code), link: location.origin + location.pathname + '#reset=' + code }, `Passwort-Link für ${b.dataset.name}`);
     }));
-    $('astand').querySelectorAll('[data-sperre]').forEach((b) => (b.onclick = () => confirm(`Zugang „${b.dataset.name}“ sperren? Das Passwort funktioniert danach nicht mehr.`) && confirm('Wirklich sperren?') && adminBefehl({ aktion: 'sperren', rolle: b.dataset.sperre }, 'Zugang sperren')));
+    $('astand').querySelectorAll('[data-sperre]').forEach((b) => (b.onclick = async () => await frage(`Zugang „${b.dataset.name}“ sperren? Das Passwort funktioniert danach nicht mehr.`) && await frage('Wirklich sperren?') && adminBefehl({ aktion: 'sperren', rolle: b.dataset.sperre }, 'Zugang sperren')));
   } catch (err) { $('astand').innerHTML = `<div class="fehler">${err.message}</div>`; }
 }
-const frag = (t) => confirm(t);
-$('a-notaus').onclick = () => frag('Not-Stopp: Der HÜTTL des Monats wird auf der Website ausgeblendet, bis du „Neustart“ klickst. Fortfahren?') && adminBefehl({ aktion: 'notaus' }, 'Not-Stopp');
-$('a-neustart').onclick = () => frag('Den HÜTTL des Monats wieder auf der Website anzeigen?') && adminBefehl({ aktion: 'neustart' }, 'Neustart');
+const frag = (t) => frage(t);
+$('a-notaus').onclick = async () => await frag('Not-Stopp: Der HÜTTL des Monats wird auf der Website ausgeblendet, bis du „Neustart“ klickst. Fortfahren?') && adminBefehl({ aktion: 'notaus' }, 'Not-Stopp');
+$('a-neustart').onclick = async () => await frag('Den HÜTTL des Monats wieder auf der Website anzeigen?') && adminBefehl({ aktion: 'neustart' }, 'Neustart');
 $('a-mails').onclick = () => adminBefehl({ aktion: 'emails', mailJennmade: $('a-mj').value, erinnerungAn: $('a-ea').value, erinnerungCc: $('a-ec').value }, 'E-Mail-Adressen speichern');
-$('a-sperren').onclick = () => frag('HÜTTLrent-Zugang sperren? Das HÜTTLrent-Passwort funktioniert danach nicht mehr, bis ein neuer Link verschickt wird.') && frag('Wirklich sperren?') && adminBefehl({ aktion: 'sperren' }, 'Zugang sperren');
+$('a-sperren').onclick = async () => await frag('HÜTTLrent-Zugang sperren? Das HÜTTLrent-Passwort funktioniert danach nicht mehr, bis ein neuer Link verschickt wird.') && await frag('Wirklich sperren?') && adminBefehl({ aktion: 'sperren' }, 'Zugang sperren');
 $('a-reset').onclick = async () => {
   const an = $('a-ran').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an)) return ($('ameldung').innerHTML = '<div class="fehler">Bitte eine gültige E-Mail-Adresse eingeben.</div>');
@@ -583,9 +605,9 @@ document.querySelectorAll('[data-t3]').forEach((b) => (b.onclick = async () => {
   catch { $('t3code').select(); $('ameldung').innerHTML = '<div class="warn">Bitte den markierten Code mit Strg/Cmd + C kopieren.</div>'; }
 }));
 
-$('b-ki').onclick = () => {
+$('b-ki').onclick = async () => {
   const v = $('kiart').value;
-  if (!confirm(v === 'nein' ? 'KI-Kennzeichnung entfernen (keine KI-Inhalte)?' : `Als „KI-generiert: ${v}“ kennzeichnen? Das erscheint auf allen Bildern, im Reel, in der Caption und auf der Website.`)) return;
+  if (!await frage(v === 'nein' ? 'KI-Kennzeichnung entfernen (keine KI-Inhalte)?' : `Als „KI-generiert: ${v}“ kennzeichnen? Das erscheint auf allen Bildern, im Reel, in der Caption und auf der Website.`)) return;
   kommentieren(`ki: ${v}`);
 };
 // ---------- Motivator ----------
@@ -747,7 +769,7 @@ $('b-einladen').onclick = async () => {
   if (name.length < 2) return (m.innerHTML = '<div class="fehler">Bitte den Namen angeben.</div>');
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an)) return (m.innerHTML = '<div class="fehler">Bitte eine gültige E-Mail-Adresse angeben.</div>');
   const nurLesen = $('ein-recht').value === 'lesen', nurTest = $('ein-recht').value === 'test', benachrichtigen = !nurLesen && !nurTest && $('ein-benach').checked;
-  if (!confirm(`${name} (${an}) einladen${nurLesen ? ' – NUR ANSEHEN' : nurTest ? ' – NUR TESTMODUS' : ''}? Die Person bekommt einen eigenen Zugang mit eigenem Passwort.`)) return;
+  if (!await frage(`${name} (${an}) einladen${nurLesen ? ' – NUR ANSEHEN' : nurTest ? ' – NUR TESTMODUS' : ''}? Die Person bekommt einen eigenen Zugang mit eigenem Passwort.`)) return;
   $('b-einladen').disabled = true;
   try {
     const code = hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -872,7 +894,7 @@ async function zfSpeichern(an) {
       const prf = await passkeyPrf(zf);
       eintrag = await verschluesseln(TOKEN, pw + ':' + prf); eintrag.pruef = await sha(await beweis(pw, eintrag.salt)); eintrag.zweifaktor = zf;
     } else {
-      if (!confirm('Zwei-Faktor-Schutz wirklich entfernen? Dann reicht wieder das Passwort allein.')) { m.innerHTML = ''; return; }
+      if (!await frage('Zwei-Faktor-Schutz wirklich entfernen? Dann reicht wieder das Passwort allein.')) { m.innerHTML = ''; return; }
       eintrag = await eintragMitPruef(TOKEN, pw);
     }
     const i = await adminIssue();
