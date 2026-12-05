@@ -321,7 +321,13 @@ $('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') anmelden(); 
 
 // ---------- GitHub ----------
 async function gh(pfad, opt = {}) {
-  const r = await fetch('https://api.github.com/repos/' + REPO + pfad, { ...opt, headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github.full+json', 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  // Zeitlimit: hängt die Verbindung, gibt es eine klare Meldung statt endlosem Warten
+  const ab = new AbortController(), t = setTimeout(() => ab.abort(), 25000);
+  let r;
+  try { r = await fetch('https://api.github.com/repos/' + REPO + pfad, { ...opt, signal: ab.signal, headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github.full+json', 'Content-Type': 'application/json', ...(opt.headers || {}) } }); }
+  catch (e) { throw new Error(e.name === 'AbortError' ? 'Keine Antwort von GitHub (Zeitüberschreitung). Bitte Internetverbindung prüfen und erneut versuchen.' : 'Verbindung zu GitHub fehlgeschlagen. Bitte Seite neu laden (Cmd/Strg + Shift + R) und erneut versuchen.'); }
+  finally { clearTimeout(t); }
+  if (r.status === 403) throw new Error('GitHub lehnt ab (Fehler 403) – der Zugangsschlüssel ist evtl. abgelaufen. Bitte Jennmade Bescheid geben.');
   if (r.status === 401) { sessionStorage.removeItem('hdm'); location.reload(); }
   if (!r.ok) throw new Error('GitHub meldet Fehler ' + r.status);
   return r.status === 204 ? null : r.json();
@@ -534,10 +540,16 @@ async function adminLaden() {
       (st.aenderungen?.length ? '<h3>Änderungsprotokoll</h3><div class="verlauf" style="max-height:300px"><table style="width:100%;font-size:13px;border-collapse:collapse">' +
         '<tr><th style="text-align:left">Wann</th><th style="text-align:left">Wer</th><th style="text-align:left">Monat</th><th style="text-align:left">Was</th><th style="text-align:left">Alt → Neu</th></tr>' +
         st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
-      '<h3>Zugänge</h3>' + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><button class="rot" style="padding:7px 12px;font-size:14px" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
+      '<h3>Zugänge</h3>' + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
       ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
     if ($('a-alle-sperren')) $('a-alle-sperren').onclick = () => confirm('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && confirm('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
+    $('astand').querySelectorAll('[data-pwlink]').forEach((b) => (b.onclick = async () => {
+      const an = prompt(`Link zum Passwort-Setzen für ${b.dataset.name} schicken an (E-Mail):`);
+      if (!an || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an.trim())) return;
+      const code = hex(crypto.getRandomValues(new Uint8Array(32)));
+      await adminBefehl({ aktion: 'reset', rolle: b.dataset.pwlink, an: an.trim(), id: await sha(code), blob: await verschluesseln(TOKEN, code), link: location.origin + location.pathname + '#reset=' + code }, `Passwort-Link für ${b.dataset.name}`);
+    }));
     $('astand').querySelectorAll('[data-sperre]').forEach((b) => (b.onclick = () => confirm(`Zugang „${b.dataset.name}“ sperren? Das Passwort funktioniert danach nicht mehr.`) && confirm('Wirklich sperren?') && adminBefehl({ aktion: 'sperren', rolle: b.dataset.sperre }, 'Zugang sperren')));
   } catch (err) { $('astand').innerHTML = `<div class="fehler">${err.message}</div>`; }
 }
