@@ -1,0 +1,634 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//HUETTLrent//HUETTL des Monats//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:HÜTTL des Monats
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:hdm-2027-01-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Januar 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Januar 2027 eintragen – da
+ nn bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-de
+ s-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Januar 2027: Eintragen empfohlen (noch offen
+ )
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-01-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Januar 2027: letzter Tag für Änderungen (b
+ is 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Jan
+ uar 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/
+ dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20261224T230000
+DTEND;TZID=Europe/Berlin:20261224T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Januar 2027: letzter Tag für Änderunge
+ n (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Januar 2027: letzter Tag für Änderunge
+ n (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-01-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Januar 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Januar 2027 auf der Web
+ site.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270101T000100
+DTEND;TZID=Europe/Berlin:20270101T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-02-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Februar 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Februar 2027 eintragen – d
+ ann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-d
+ es-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Februar 2027: Eintragen empfohlen (noch offe
+ n)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-02-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Februar 2027: letzter Tag für Änderungen (
+ bis 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Feb
+ ruar 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten
+ /dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270124T230000
+DTEND;TZID=Europe/Berlin:20270124T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Februar 2027: letzter Tag für Änderung
+ en (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Februar 2027: letzter Tag für Änderung
+ en (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-02-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Februar 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Februar 2027 auf der We
+ bsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270201T000100
+DTEND;TZID=Europe/Berlin:20270201T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-03-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats März 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für März 2027 eintragen – dan
+ n bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des
+ -monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats März 2027: Eintragen empfohlen (noch offen)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-03-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats März 2027: letzter Tag für Änderungen (bi
+ s 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Mä
+ rz 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/d
+ ashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270221T230000
+DTEND;TZID=Europe/Berlin:20270221T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats März 2027: letzter Tag für Änderungen
+  (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats März 2027: letzter Tag für Änderungen
+  (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-03-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats März 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats März 2027 auf der Webs
+ ite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270301T000100
+DTEND;TZID=Europe/Berlin:20270301T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-04-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats April 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für April 2027 eintragen – dan
+ n bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des
+ -monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats April 2027: Eintragen empfohlen (noch offen)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-04-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats April 2027: letzter Tag für Änderungen (bi
+ s 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Apr
+ il 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/d
+ ashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270324T230000
+DTEND;TZID=Europe/Berlin:20270324T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats April 2027: letzter Tag für Änderungen
+  (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats April 2027: letzter Tag für Änderungen
+  (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-04-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats April 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats April 2027 auf der Webs
+ ite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270401T000100
+DTEND;TZID=Europe/Berlin:20270401T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-05-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Mai 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Mai 2027 eintragen – dann 
+ bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des-m
+ onats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Mai 2027: Eintragen empfohlen (noch offen)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-05-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Mai 2027: letzter Tag für Änderungen (bis 
+ 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Mai
+  2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/das
+ hboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270423T230000
+DTEND;TZID=Europe/Berlin:20270423T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Mai 2027: letzter Tag für Änderungen (
+ bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Mai 2027: letzter Tag für Änderungen (
+ bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-05-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Mai 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Mai 2027 auf der Websit
+ e.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270501T000100
+DTEND;TZID=Europe/Berlin:20270501T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-06-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Juni 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Juni 2027 eintragen – dann
+  bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des-
+ monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270519
+DTEND;VALUE=DATE:20270520
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Juni 2027: Eintragen empfohlen (noch offen)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-06-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Juni 2027: letzter Tag für Änderungen (bis
+  23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Jun
+ i 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/da
+ shboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270524T230000
+DTEND;TZID=Europe/Berlin:20270524T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Juni 2027: letzter Tag für Änderungen 
+ (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Juni 2027: letzter Tag für Änderungen 
+ (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-06-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Juni 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Juni 2027 auf der Websi
+ te.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270601T000100
+DTEND;TZID=Europe/Berlin:20270601T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-07-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Juli 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Juli 2027 eintragen – dann
+  bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des-
+ monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270618
+DTEND;VALUE=DATE:20270619
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Juli 2027: Eintragen empfohlen (noch offen)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-07-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Juli 2027: letzter Tag für Änderungen (bis
+  23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Jul
+ i 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/da
+ shboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270623T230000
+DTEND;TZID=Europe/Berlin:20270623T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Juli 2027: letzter Tag für Änderungen 
+ (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Juli 2027: letzter Tag für Änderungen 
+ (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-07-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Juli 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Juli 2027 auf der Websi
+ te.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270701T000100
+DTEND;TZID=Europe/Berlin:20270701T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-08-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats August 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für August 2027 eintragen – da
+ nn bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-de
+ s-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270719
+DTEND;VALUE=DATE:20270720
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats August 2027: Eintragen empfohlen (noch offen
+ )
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-08-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats August 2027: letzter Tag für Änderungen (b
+ is 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Aug
+ ust 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten/
+ dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270724T230000
+DTEND;TZID=Europe/Berlin:20270724T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats August 2027: letzter Tag für Änderunge
+ n (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats August 2027: letzter Tag für Änderunge
+ n (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-08-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats August 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats August 2027 auf der Web
+ site.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270801T000100
+DTEND;TZID=Europe/Berlin:20270801T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-09-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats September 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für September 2027 eintragen –
+  dann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl
+ -des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270819
+DTEND;VALUE=DATE:20270820
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats September 2027: Eintragen empfohlen (noch of
+ fen)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-09-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats September 2027: letzter Tag für Änderungen
+  (bis 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Sep
+ tember 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-dat
+ en/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270824T230000
+DTEND;TZID=Europe/Berlin:20270824T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats September 2027: letzter Tag für Änderu
+ ngen (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats September 2027: letzter Tag für Änderu
+ ngen (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-09-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats September 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats September 2027 auf der 
+ Website.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270901T000100
+DTEND;TZID=Europe/Berlin:20270901T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-10-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Oktober 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Oktober 2027 eintragen – d
+ ann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-d
+ es-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20270918
+DTEND;VALUE=DATE:20270919
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Oktober 2027: Eintragen empfohlen (noch offe
+ n)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-10-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Oktober 2027: letzter Tag für Änderungen (
+ bis 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Okt
+ ober 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-daten
+ /dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20270923T230000
+DTEND;TZID=Europe/Berlin:20270923T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Oktober 2027: letzter Tag für Änderung
+ en (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Oktober 2027: letzter Tag für Änderung
+ en (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-10-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Oktober 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Oktober 2027 auf der We
+ bsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20271001T000100
+DTEND;TZID=Europe/Berlin:20271001T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-11-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats November 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für November 2027 eintragen – 
+ dann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-
+ des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20271019
+DTEND;VALUE=DATE:20271020
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats November 2027: Eintragen empfohlen (noch off
+ en)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-11-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats November 2027: letzter Tag für Änderungen 
+ (bis 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Nov
+ ember 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-date
+ n/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20271024T230000
+DTEND;TZID=Europe/Berlin:20271024T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats November 2027: letzter Tag für Änderun
+ gen (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats November 2027: letzter Tag für Änderun
+ gen (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-11-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats November 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats November 2027 auf der W
+ ebsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20271101T000100
+DTEND;TZID=Europe/Berlin:20271101T003000
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-12-empfohlen@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:HÜTTL des Monats Dezember 2027: Eintragen empfohlen (noch offen)
+DESCRIPTION:Bitte bis heute das Fahrzeug für Dezember 2027 eintragen – 
+ dann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-
+ des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;VALUE=DATE:20271118
+DTEND;VALUE=DATE:20271119
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HÜTTL des Monats Dezember 2027: Eintragen empfohlen (noch off
+ en)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-12-ablauf@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:⏰ HÜTTL des Monats Dezember 2027: letzter Tag für Änderungen 
+ (bis 23:59) (noch offen)
+DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Dez
+ ember 2027 gesperrt.\nhttps://huettlrent.github.io/huettl-des-monats-date
+ n/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20271123T230000
+DTEND;TZID=Europe/Berlin:20271123T235900
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Dezember 2027: letzter Tag für Änderun
+ gen (bis 23:59) (noch offen)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏰ HÜTTL des Monats Dezember 2027: letzter Tag für Änderun
+ gen (bis 23:59) (noch offen)
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hdm-2027-12-live@huettl-des-monats
+DTSTAMP:20261205T152733Z
+SUMMARY:🟢 HÜTTL des Monats Dezember 2027 geht live (00:01)
+DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Dezember 2027 auf der W
+ ebsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+URL:https://huettlrent.github.io/huettl-des-monats-daten/dashboard/
+DTSTART;TZID=Europe/Berlin:20271201T000100
+DTEND;TZID=Europe/Berlin:20271201T003000
+END:VEVENT
+END:VCALENDAR

@@ -101,6 +101,20 @@ button.sek{padding:12px 20px}
 @media(max-width:640px){body{font-size:16.5px}main{padding:14px 12px 100px}.k{padding:18px 16px}h2{font-size:21px}.monate button{font-size:15px}}
 #motivator,#motivator *{color:#fff!important}#motivator b[style*='FFC20A']{color:#fff!important;text-decoration:underline}#b-hilfe b{color:#fff}
 .monate button.akt span[title]{background:#fff!important;box-shadow:none!important}
+@keyframes regenfall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}
+.regen{position:fixed;top:0;z-index:200;pointer-events:none;animation:regenfall 3.2s linear forwards}
+#motivator #b-ueber{background:#68B42D;color:#fff!important}
+#motivator #ueberraschung,#motivator [style*="#2A2A2A!important"]{color:#2A2A2A!important}
+#motivator #b-pointe{color:#2A2A2A!important}
+.kal-abo{color:#FF6600}body.nurtest #b-kal-monat,body.nurtest .kal-abo{display:none}
+.mot-raster{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:center}
+.mot-bild{text-align:center}.mot-bild svg{margin:0 auto;animation:wackeln 3s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wackeln{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg) translateY(-2px)}}
+.sprechblase{position:relative;display:inline-block;background:#fff;color:#2A2A2A!important;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;margin-top:6px}
+.sprechblase:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
+@media(max-width:760px){.mot-raster{grid-template-columns:1fr}.mot-bild svg{max-width:200px!important}}
+@media(prefers-reduced-motion:reduce){.mot-bild svg{animation:none}}
+#motivator .sprechblase{color:#2A2A2A!important}
 </style>
 </head>
 <body>
@@ -130,6 +144,11 @@ button.sek{padding:12px 20px}
     <div id="testhinweis" class="warn" hidden style="margin-top:12px"><b>🧪 Testmodus:</b> Hier kann alles gefahrlos ausprobiert werden – eintragen, Vorteile und Preise ändern, freigeben. <b>Nichts davon erscheint auf der Website.</b> Test-Einträge sind mit „TEST“ markiert.</div>
     <div id="monate" class="monate"></div>
     <p class="hint" id="fristinfo"></p>
+    <div class="leiste" style="margin-top:12px">
+      <button class="sek" id="b-kal-monat">📅 Termine dieses Monats in meinen Kalender</button>
+      <a class="kal-abo" href="webcal://huettlrent.github.io/huettl-des-monats-daten/termine.ics" style="align-self:center;font-weight:700">🔔 Alle Termine abonnieren</a>
+    </div>
+    <p class="hint">Abonnieren: aktualisiert sich automatisch (Outlook, iPhone, Mac). Bei Google Kalender: „Andere Kalender → Per URL“ und diese Adresse einfügen: <code style="word-break:break-all">https://huettlrent.github.io/huettl-des-monats-daten/termine.ics</code></p>
   </div>
 
   <div class="k" id="neu">
@@ -567,6 +586,88 @@ const MOTIVATION = [
   'Leidenschaft für Caravaning merkt man – auch im Detail.',
   'Ein Monat, ein Fahrzeug, ein Highlight. Ihr schafft das.',
 ];
+// Witz des Tages (Camping & Verkauf) – interaktiv mit Pointe
+const WITZE = [
+  ['Warum nehmen Camper nie einen Bleistift mit in den Urlaub?', 'Weil sie lieber mit dem Wohnwagen zeichnen … äh, ziehen. ✏️🚐'],
+  ['Was sagt ein Wohnwagen zum anderen auf dem Campingplatz?', '„Schön, dass wir uns mal wieder über den Weg rollen!“'],
+  ['Wie nennt man einen Camper ohne Kaffee?', 'Einen Zeltnotstand. ☕'],
+  ['Was ist das Lieblingsfach von Verkäufern in der Schule?', 'Überzeugungs-Kunde. 😄'],
+  ['Warum war der Wohnwagen beim Psychologen?', 'Er hatte ständig das Gefühl, hinterhergezogen zu werden.'],
+  ['Was macht ein Camper, wenn es regnet?', 'Er sagt: „Perfekt – endlich Zeit für die Markise!“ ☔'],
+  ['Kunde: „Ist der Wohnwagen auch winterfest?“', 'Verkäufer: „Klar – der hat sogar schon mal Weihnachten erlebt!“ 🎄'],
+  ['Warum lieben Camper Mathe?', 'Weil sie immer auf der Suche nach dem perfekten Stell-Platz sind.'],
+  ['Was ist kleiner als ein Mini-Wohnwagen?', 'Der Platz im Kofferraum nach dem Packen. 🧳'],
+  ['Wie erkennt man einen erfahrenen Camper?', 'Er hat drei Kabeltrommeln – und keine passt. 🔌'],
+  ['Warum sind Wohnwagen so gute Zuhörer?', 'Sie haben immer ein offenes Fenster. 🪟'],
+  ['Was sagt der Verkäufer, wenn der Kunde zögert?', '„Probeliegen ist kostenlos!“ 🛏️'],
+  ['Wie heißt der Lieblingstanz von Campern?', 'Der Rangier-Walzer – zwei vor, drei zurück. 💃'],
+  ['Warum nehmen Camper Leitern mit?', 'Weil der Urlaub auf ein neues Level soll. 🪜'],
+  ['Was ist das Gegenteil von Fernweh?', 'Der Moment, wenn die Deichsel endlich einrastet. 😌'],
+];
+// Besondere Tage: Überraschung am Tag selbst, Hinweis am Vortag
+function osterSonntag(j) { const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), t = ((h + l - 7 * m + 114) % 31) + 1; return new Date(j, mo - 1, t); }
+function adventSonntag(j, n) { const x = new Date(j, 11, 24); x.setDate(24 - ((x.getDay() + 7) % 7 || 7) - (4 - n) * 7); return x; }
+function besondereTage(j) {
+  const t = (m, d) => new Date(j, m - 1, d), ost = osterSonntag(j), plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  return [
+    [t(12, 6), '🎅', 'Heute ist Nikolaus!', 'Der Nikolaus war da und hat dir etwas in den Stiefel gelegt: ein großes Dankeschön für deinen Einsatz! 🍫', '🎅🍫🍬⭐'],
+    [t(1, 1), '🎆', 'Frohes neues Jahr!', 'Auf ein Jahr voller Sonnenplätze, kurzer Rangierwege und zufriedener Kunden.', '🎆🥂✨'],
+    [t(2, 14), '❤️', 'Valentinstag', 'Die schönste Liebeserklärung? Ein Wohnwagen für zwei – und der Kaffee ans Bett.', '❤️💕🚐'],
+    [t(3, 1), '🌱', 'Saisonstart!', 'Die Campingsaison steht vor der Tür. Jetzt ist die beste Zeit für den HÜTTL des Monats.', '🌱☀️🚐'],
+    [plus(ost, -2), '🐣', 'Karfreitag', 'Ruhiger Tag – genau richtig, um den nächsten Monat vorzubereiten.', '🐣🌷'],
+    [ost, '🐰', 'Frohe Ostern!', 'Der Osterhase hat eine Nachricht versteckt: Ihr macht einen super Job!', '🐰🥚🌷'],
+    [t(5, 1), '🌷', 'Tag der Arbeit', 'Heute wird nicht gearbeitet – außer der Wohnwagen fährt von allein in den Urlaub.', '🌷☀️'],
+    [t(6, 21), '☀️', 'Sommeranfang', 'Längster Tag des Jahres = längster Grillabend auf dem Campingplatz.', '☀️🌭⛺'],
+    [t(10, 3), '🇩🇪', 'Tag der Deutschen Einheit', 'Einigkeit und Recht und … ein Stellplatz mit Seeblick.', '🇩🇪🎉'],
+    [t(10, 31), '🎃', 'Halloween', 'Das Gruseligste am Camping? Wenn das Gas leer ist und der Kaffee fehlt.', '🎃👻🦇'],
+    [adventSonntag(j, 1), '🕯️', '1. Advent', 'Die erste Kerze brennt. Zeit für Plätzchen – und ein gutes Angebot.', '🕯️⭐🍪'],
+    [adventSonntag(j, 2), '🕯️', '2. Advent', 'Zwei Kerzen – doppelt so gemütlich wie im Vorzelt.', '🕯️🕯️⭐'],
+    [adventSonntag(j, 3), '🕯️', '3. Advent', 'Drei Kerzen, ein Ziel: Januar ist schon freigegeben, oder? 😉', '🕯️🕯️🕯️'],
+    [adventSonntag(j, 4), '🕯️', '4. Advent', 'Alle Kerzen brennen – fast geschafft!', '🕯️🕯️🕯️🕯️'],
+    [t(12, 24), '🎄', 'Frohe Weihnachten!', 'Danke für ein tolles Jahr. Genießt die Feiertage – der HÜTTL des Monats läuft von allein.', '🎄🎁⭐❄️'],
+    [t(12, 25), '🎁', '1. Weihnachtstag', 'Frohe Weihnachten! Heute nur eins: Füße hoch.', '🎁🎄'],
+    [t(12, 26), '⭐', '2. Weihnachtstag', 'Noch ein Stück Stollen? Der Monat Januar wartet geduldig.', '⭐🍰'],
+    [t(12, 31), '🎉', 'Silvester', 'Guten Rutsch – und kommt gut ins neue Campingjahr!', '🎉🎆🥂'],
+  ];
+}
+const gleicherTag = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+function besondererTag(heute = new Date()) {
+  const morgen = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1);
+  const liste = [...besondereTage(heute.getFullYear()), ...besondereTage(heute.getFullYear() + 1)];
+  return { heute: liste.find((x) => gleicherTag(x[0], heute)), morgen: liste.find((x) => gleicherTag(x[0], morgen)) };
+}
+function emojiRegen(zeichen) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const z = [...zeichen];
+  for (let i = 0; i < 28; i++) {
+    const e = document.createElement('div'); e.className = 'regen'; e.textContent = z[i % z.length];
+    e.style.left = Math.random() * 100 + 'vw'; e.style.animationDelay = Math.random() * 1.2 + 's'; e.style.fontSize = 20 + Math.random() * 22 + 'px';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 4500);
+  }
+}
+// Lustiges Bild: Comic-Wohnwagen „Hütti“ mit täglich wechselndem Accessoire (eigene Zeichnung als SVG)
+function huetti(accessoire, spruch) {
+  const zubehoer = {
+    sonne: '<g><rect x="78" y="58" width="30" height="14" rx="6" fill="#222"/><rect x="118" y="58" width="30" height="14" rx="6" fill="#222"/><rect x="106" y="62" width="14" height="4" fill="#222"/></g>',
+    party: '<g><polygon points="118,6 98,46 138,46" fill="#FF6600"/><circle cx="118" cy="6" r="6" fill="#FFC20A"/><circle cx="110" cy="34" r="3" fill="#fff"/><circle cx="124" cy="24" r="3" fill="#fff"/></g>',
+    nikolaus: '<g><path d="M92 46 Q118 -6 152 30 L148 46 Z" fill="#e3262f"/><circle cx="154" cy="30" r="8" fill="#fff"/><rect x="88" y="42" width="66" height="10" rx="5" fill="#fff"/></g>',
+    blume: '<g transform="translate(150 44)"><circle r="6" fill="#FFC20A"/><circle cx="0" cy="-10" r="6" fill="#ff7eb6"/><circle cx="10" cy="0" r="6" fill="#ff7eb6"/><circle cx="0" cy="10" r="6" fill="#ff7eb6"/><circle cx="-10" cy="0" r="6" fill="#ff7eb6"/></g>',
+    kappe: '<g><path d="M86 48 Q118 14 150 48 Z" fill="#68B42D"/><rect x="132" y="44" width="34" height="7" rx="3" fill="#2f7d16"/></g>',
+  }[accessoire] || '';
+  return `<svg viewBox="0 0 260 170" width="100%" style="max-width:260px;display:block" role="img" aria-label="Lachender Comic-Wohnwagen">
+    <ellipse cx="120" cy="156" rx="96" ry="8" fill="rgba(0,0,0,.18)"/>
+    <rect x="40" y="40" width="160" height="96" rx="34" fill="#fff" stroke="#2A2A2A" stroke-width="4"/>
+    <rect x="40" y="96" width="160" height="10" fill="#68B42D"/>
+    <rect x="150" y="62" width="34" height="28" rx="8" fill="#bfe3f5" stroke="#2A2A2A" stroke-width="3"/>
+    <path d="M200 120 L236 128" stroke="#2A2A2A" stroke-width="5" stroke-linecap="round"/><circle cx="238" cy="128" r="5" fill="#2A2A2A"/>
+    <circle cx="96" cy="64" r="8" fill="#2A2A2A"/><circle cx="130" cy="64" r="8" fill="#2A2A2A"/><circle cx="98" cy="62" r="2.5" fill="#fff"/><circle cx="132" cy="62" r="2.5" fill="#fff"/>
+    <path d="M94 80 Q113 98 134 80" stroke="#2A2A2A" stroke-width="4" fill="#ff8a8a" stroke-linecap="round"/>
+    <circle cx="80" cy="80" r="6" fill="#ffb3b3"/><circle cx="148" cy="80" r="6" fill="#ffb3b3" opacity=".0"/>
+    <circle cx="80" cy="140" r="16" fill="#2A2A2A"/><circle cx="80" cy="140" r="6" fill="#bbb"/>
+    ${zubehoer}
+  </svg><div class="sprechblase">${esc(spruch)}</div><div style="font-size:11px;opacity:.8;margin-top:4px">Illustration mit KI erstellt</div>`;
+}
+const HUETTI_SPRUECHE = ['Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
 const TIPPS = [
   'Vorteile mit Zahlen wirken am stärksten – z. B. „10 Jahre Dichtigkeitsgarantie“.',
   'Je größer die Ersparnis, desto öfter wird das Reel geteilt.',
@@ -581,13 +682,19 @@ function zeichneMotivator() {
   let serie = 0; for (const m of monate) { if (statusVon(m)[0] === 'frei') serie++; else break; }
   const offen = monate.find((m) => statusVon(m)[0] !== 'frei');
   const a = offen ? ampel(offen) : null;
-  const tag = Math.floor(Date.now() / 864e5), tipp = TIPPS[tag % TIPPS.length], motivation = MOTIVATION[(tag * 7) % MOTIVATION.length];
-  $('motivator').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+  const tag = Math.floor(Date.now() / 864e5), tipp = TIPPS[tag % TIPPS.length], motivation = MOTIVATION[(tag * 7) % MOTIVATION.length], witz = WITZE[(tag * 3) % WITZE.length];
+  const bt = besondererTag();
+  const acc = bt.heute && /Nikolaus|Weihnacht|Advent/.test(bt.heute[2]) ? 'nikolaus' : bt.heute && /Silvester|neues Jahr/.test(bt.heute[2]) ? 'party' : bt.heute && /Ostern|Valentin|Saisonstart/.test(bt.heute[2]) ? 'blume' : new Date().getMonth() === 11 ? 'nikolaus' : ['sonne', 'party', 'kappe', 'blume'][tag % 4];
+  const bild = huetti(acc, bt.heute ? bt.heute[2] : HUETTI_SPRUECHE[tag % HUETTI_SPRUECHE.length]);
+  const spezial = bt.heute ? `<div style="margin-top:14px;background:#fff;color:#2A2A2A;border-radius:10px;padding:14px 16px;border:3px solid #FFC20A"><div style="font-size:22px;font-weight:800;color:#2A2A2A!important">${bt.heute[1]} ${esc(bt.heute[2])}</div><div id="ueberraschung" hidden style="margin-top:6px;font-size:17px;color:#2A2A2A!important">${esc(bt.heute[3])}</div><button id="b-ueber" style="margin-top:10px" onclick="document.getElementById('ueberraschung').hidden=false;this.remove();emojiRegen('${bt.heute[4]}')">🎁 Überraschung öffnen</button></div>`
+    : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
+  $('motivator').innerHTML = `<div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
     <div><div style="font:800 20px system-ui">${gruss} ${esc(ROLLE || '')} 👋</div>${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#fff'};border:2px solid #fff;margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
-  <div style="margin-top:14px;font-size:18px;font-weight:700;font-style:italic;line-height:1.4">✨ „${esc(motivation)}“</div><div style="font-size:12px;opacity:.85;margin-top:2px">Motivation des Tages</div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div>`;
+  ${spezial}<div style="margin-top:14px;font-size:18px;font-weight:700;font-style:italic;line-height:1.4">✨ „${esc(motivation)}“</div><div style="font-size:12px;opacity:.85;margin-top:2px">Motivation des Tages</div>
+  <div style="margin-top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:12px 14px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9">😄 WITZ DES TAGES</div><div style="font-weight:700;margin-top:4px">${esc(witz[0])}</div><div id="pointe" hidden style="margin-top:6px">${esc(witz[1])}</div><button id="b-pointe" style="margin-top:10px;background:#fff;color:#2A2A2A;min-height:0;padding:8px 14px;font-size:15px" onclick="document.getElementById('pointe').hidden=false;this.remove()">Pointe zeigen 😄</button></div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div></div><div class="mot-bild">${bild}</div></div>`;
 }
 // ---------- Verbesserungsvorschläge ----------
 async function vorschlagIssue() {
@@ -749,6 +856,21 @@ async function zfSpeichern(an) {
 }
 $('b-zf-an').onclick = () => zfSpeichern(true);
 $('b-zf-aus').onclick = () => zfSpeichern(false);
+
+// ---------- Kalender: Termine des gewählten Monats als .ics ----------
+$('b-kal-monat').onclick = () => {
+  if (istTest(MONAT)) return alert('Für Test-Monate gibt es keine Kalendertermine.');
+  const [y, mo] = MONAT.split('-').map(Number), d = (tage) => new Date(y, mo - 1, 1 + tage), f = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`;
+  const name = mName(MONAT), url = location.origin + location.pathname, stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = (uid, titel, start, ende, text, alarme = []) => ['BEGIN:VEVENT', `UID:${uid}@huettl-des-monats`, `DTSTAMP:${stamp}`, `SUMMARY:${titel}`, start, ende, `DESCRIPTION:${text}\\n${url}`, `URL:${url}`,
+    ...alarme.flatMap((a) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${titel}`, `TRIGGER:${a}`, 'END:VALARM']), 'END:VEVENT'];
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HUETTLrent//HUETTL des Monats//DE',
+    ...ev(`hdm-${MONAT}-empfohlen`, `HÜTTL des Monats ${name}: Eintragen empfohlen`, `DTSTART;VALUE=DATE:${f(d(-13))}`, `DTEND;VALUE=DATE:${f(d(-12))}`, `Bitte bis heute das Fahrzeug für ${name} eintragen.`, ['PT9H']),
+    ...ev(`hdm-${MONAT}-ablauf`, `⏰ HÜTTL des Monats ${name}: letzter Tag für Änderungen (bis 23:59)`, `DTSTART;TZID=Europe/Berlin:${f(d(-8))}T230000`, `DTEND;TZID=Europe/Berlin:${f(d(-8))}T235900`, `Heute bis 23:59 Uhr eintragen und freigeben – danach ist ${name} gesperrt.`, ['-P1D', '-PT3H']),
+    ...ev(`hdm-${MONAT}-live`, `🟢 HÜTTL des Monats ${name} geht live (00:01)`, `DTSTART;TZID=Europe/Berlin:${f(d(0))}T000100`, `DTEND;TZID=Europe/Berlin:${f(d(0))}T003000`, `Ab 00:01 Uhr ist der HÜTTL des Monats ${name} auf der Website.`),
+    'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `HUETTL-des-Monats-${MONAT}.ics`; a.click();
+};
 
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code, art = 'reset') {
