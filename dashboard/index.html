@@ -617,7 +617,10 @@ function zeichne() {
   try { zeichneMotivator(); } catch {}
   // bei mehreren Einträgen für denselben Monat: den neuesten mit Vorschau nehmen, sonst den neuesten
   const passend = ISSUES.filter((x) => x.title.includes(MONAT)).sort((a, b) => b.number - a.number);
-  AKT = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || ''))) || passend[0] || null;
+  // neuester Eintrag mit Antwort der Automatik (sonst sähe man z. B. die Warnung „schon ein Fahrzeug eingetragen“ nie), sonst der neueste mit Vorschau
+  const neuester = passend.find((x) => x.kommentare.some((c) => c.user?.type === 'Bot'));
+  const mitVorschau = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || '')));
+  AKT = (neuester && (!mitVorschau || neuester.number >= mitVorschau.number) ? neuester : mitVorschau) || passend[0] || null;
   $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
   $('detail').hidden = !AKT;
   if (!AKT) { VORSCHAU_URL = null; layoutsLaden(); return; }
