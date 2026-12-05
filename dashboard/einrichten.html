@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HÜTTL des Monats · Dashboard einrichten</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#f2f2ee;color:#111}
+main{max-width:640px;margin:0 auto;padding:20px}.k{background:#fff;border-radius:8px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+h1{font-size:22px;margin:0 0 6px}p{line-height:1.5}label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #c8c8c2;border-radius:5px;font:16px system-ui}
+button{margin-top:18px;width:100%;background:#FFC20A;border:0;font:800 16px system-ui;padding:14px;border-radius:5px;cursor:pointer}
+.hint{color:#666;font-size:13px}.ok{background:#eef6e8;border-left:4px solid #68B42D;padding:12px;border-radius:4px;margin-top:16px}
+.fehler{background:#fde8e8;border-left:4px solid #c62828;padding:12px;border-radius:4px;margin-top:16px}
+</style>
+</head>
+<body><main><div class="k">
+<h1>Dashboard einrichten</h1>
+<p>Einmalig ausfüllen. Alles wird <b>nur hier im Browser</b> verschlüsselt – nichts wird verschickt. Heraus kommt die Datei <code>zugang.json</code>.</p>
+<label>GitHub-Zugangsschlüssel für das Dashboard</label>
+<input id="t" type="password" autocomplete="off" placeholder="github_pat_…">
+<p class="hint">Fine-grained Token, nur Repository <b>huettl-des-monats</b>, Berechtigung <b>Issues: Read and write</b>.</p>
+<label>Passwort Admin (mind. 12 Zeichen)</label><input id="p1" type="password" autocomplete="new-password">
+<label>Passwort HÜTTLrent (mind. 12 Zeichen)</label><input id="p2" type="password" autocomplete="new-password">
+<button id="los">zugang.json erzeugen</button>
+<div id="aus"></div>
+</div></main>
+<script>
+const b64 = (u8) => btoa(String.fromCharCode(...u8));
+async function verschluesseln(text, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+  return { salt: b64(salt), iv: b64(iv), iter, ct: b64(ct) };
+}
+document.getElementById('los').onclick = async () => {
+  const t = document.getElementById('t').value.trim(), p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value, aus = document.getElementById('aus');
+  if (!/^(github_pat_|ghp_)/.test(t)) return aus.innerHTML = '<div class="fehler">Das sieht nicht wie ein GitHub-Token aus.</div>';
+  if (p1.length < 12 || p2.length < 12) return aus.innerHTML = '<div class="fehler">Beide Passwörter brauchen mindestens 12 Zeichen.</div>';
+  if (p1 === p2) return aus.innerHTML = '<div class="fehler">Die Passwörter müssen verschieden sein.</div>';
+  const z = { erstellt: new Date().toISOString(), rollen: { admin: { name: 'Admin', ...(await verschluesseln(t, p1)) }, huettl: { name: 'HÜTTLrent', ...(await verschluesseln(t, p2)) } } };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(z, null, 2)], { type: 'application/json' }));
+  aus.innerHTML = `<div class="ok"><b>Fertig.</b> <a href="${url}" download="zugang.json">zugang.json herunterladen</a><br><br>Diese Datei im Repository <b>huettl-des-monats</b> in den Ordner <code>docs/dashboard/</code> hochladen. Danach (nach ca. 2 Minuten) funktioniert die Anmeldung.</div>`;
+  ['t', 'p1', 'p2'].forEach((id) => (document.getElementById(id).value = ''));
+};
+</script>
+</body></html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HÜTTL des Monats · Dashboard</title>
+<style>
+:root{--g:#68B42D;--y:#FFC20A;--ink:#111;--bg:#f2f2ee}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+header{background:#1d1f1b;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{color:var(--y)}header small{opacity:.75}
+main{max-width:980px;margin:0 auto;padding:18px}
+.k{background:#fff;border-radius:8px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:18px}
+h2{margin:0 0 12px;font-size:20px}h3{margin:16px 0 8px;font-size:16px}
+label{display:block;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#555;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #c8c8c2;border-radius:5px;font:16px system-ui;background:#fff;color:#111}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:var(--y);border:0;color:#111;font:800 16px system-ui;padding:13px 18px;border-radius:5px;cursor:pointer}
+button.sek{background:#fff;border:2px solid #111;padding:11px 16px}button.rot{background:#c62828;color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+.leiste{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hint{color:#666;font-size:13px;margin:6px 0 0}
+.ok{background:#eef6e8;border-left:4px solid var(--g);padding:10px 12px;border-radius:4px;margin:10px 0}
+.warn{background:#fff3e6;border-left:4px solid #e07b00;padding:10px 12px;border-radius:4px;margin:10px 0}
+.fehler{background:#fde8e8;border-left:4px solid #c62828;padding:10px 12px;border-radius:4px;margin:10px 0}
+.monate{display:flex;gap:8px;flex-wrap:wrap}.monate button{background:#fff;border:2px solid #ccc;font-weight:700;padding:9px 12px}
+.monate button.akt{border-color:var(--ink);background:var(--y)}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:3px 8px;border-radius:20px;margin-left:6px}
+.b-frei{background:#d9f0c8;color:#2d6a0f}.b-ent{background:#fff1c2;color:#6b5000}.b-leer{background:#eee;color:#666}
+.verlauf{max-height:520px;overflow:auto;border:1px solid #e3e3dd;border-radius:6px;padding:12px;background:#fafaf7}
+.verlauf .c{border-bottom:1px solid #e6e6e0;padding:10px 0}.verlauf .c:last-child{border:0}
+.verlauf .wer{font-size:12px;color:#777;margin-bottom:4px}.verlauf img{max-width:100%;height:auto;border-radius:6px}
+.verlauf table{border-collapse:collapse}.verlauf td,.verlauf th{border:1px solid #ddd;padding:4px 8px}
+.login{max-width:420px;margin:12vh auto}
+#lade{position:fixed;right:14px;bottom:14px;background:#111;color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none}
+@media(max-width:640px){.zwei{grid-template-columns:1fr}main{padding:12px}.leiste button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header><div><b>HÜTTL des Monats</b> · Dashboard</div><small id="wer"></small></header>
+
+<main id="login" class="login">
+  <div class="k">
+    <h2>Anmelden</h2>
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="leiste"><button id="anmelden">Anmelden</button></div>
+    <p id="loginfehler" class="fehler" hidden></p>
+  </div>
+</main>
+
+<main id="app" hidden>
+  <div class="k">
+    <h2>Monat wählen</h2>
+    <div id="monate" class="monate"></div>
+    <p class="hint" id="fristinfo"></p>
+  </div>
+
+  <div class="k" id="neu">
+    <h2>Fahrzeug eintragen</h2>
+    <label for="link">Link zum Inserat</label>
+    <input id="link" placeholder="https://www.caravan-huettl.de/verkauf/fahrzeuge/f/…">
+    <p class="hint">Preise, Bild, Logo, Post, Story, Reel und Caption entstehen automatisch.</p>
+    <details><summary style="cursor:pointer;margin-top:12px;font-weight:700">Vorteile oder Preis selbst festlegen (optional)</summary>
+      <label>Vorteil 1</label><input id="u1" maxlength="40" placeholder="leer = Vorschlag aus dem Inserat">
+      <label>Vorteil 2</label><input id="u2" maxlength="40">
+      <label>Vorteil 3</label><input id="u3" maxlength="40">
+      <div class="zwei"><div><label>Angebotspreis</label><input id="p1" inputmode="numeric" placeholder="leer = aus dem Inserat"></div><div><label>UVP</label><input id="p2" inputmode="numeric" placeholder="leer = aus dem Inserat"></div></div>
+    </details>
+    <div class="leiste"><button id="eintragen">Eintragen</button></div>
+    <div id="neumeldung"></div>
+  </div>
+
+  <div class="k" id="detail" hidden>
+    <h2 id="dtitel"></h2>
+    <div id="dstatus"></div>
+    <div class="leiste" id="dknoepfe">
+      <button id="b-frei">Freigeben</button>
+      <button class="sek" id="b-neu">Inserat neu einlesen</button>
+      <button class="sek" id="b-zurueck">Freigabe zurückziehen</button>
+      <button class="rot" id="b-ueber" hidden>Überschreiben …</button>
+    </div>
+    <h3>Vorteile oder Preis ändern</h3>
+    <div class="zwei">
+      <div><label>Was ändern?</label><select id="aw"><option value="vorteil 1">Vorteil 1</option><option value="vorteil 2">Vorteil 2</option><option value="vorteil 3">Vorteil 3</option><option value="preis">Angebotspreis</option><option value="uvp">UVP</option></select></div>
+      <div><label>Neuer Wert</label><input id="awert" maxlength="40"></div>
+    </div>
+    <div class="leiste"><button class="sek" id="b-aendern">Übernehmen</button></div>
+    <p class="hint">Jede Änderung hebt eine Freigabe auf – danach bitte erneut freigeben.</p>
+    <h3>Verlauf &amp; Vorschau</h3>
+    <div class="verlauf" id="verlauf"></div>
+  </div>
+</main>
+<div id="lade">Wird verarbeitet …</div>
+
+<script>
+const REPO = 'huettlrent/huettl-des-monats', LABEL = 'huettl-des-monats';
+const NAMEN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+let TOKEN = null, ROLLE = null, MONAT = null, ISSUES = [], AKT = null, TIMER = null;
+const $ = (id) => document.getElementById(id);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+// ---------- Anmeldung: Zugangsschlüssel mit dem Passwort entschlüsseln (PBKDF2 + AES-GCM) ----------
+async function entschluesseln(eintrag, pw) {
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(eintrag.salt), iterations: eintrag.iter, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(eintrag.iv) }, key, b64(eintrag.ct));
+  return new TextDecoder().decode(klar);
+}
+async function anmelden() {
+  $('loginfehler').hidden = true; $('anmelden').disabled = true;
+  try {
+    const z = await (await fetch('zugang.json', { cache: 'no-store' })).json();
+    for (const [rolle, eintrag] of Object.entries(z.rollen)) {
+      try { TOKEN = await entschluesseln(eintrag, $('pw').value); ROLLE = eintrag.name || rolle; break; } catch {}
+    }
+    if (!TOKEN) throw new Error('Passwort falsch.');
+    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE }));
+    start();
+  } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
+  $('anmelden').disabled = false;
+}
+$('anmelden').onclick = anmelden;
+$('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') anmelden(); });
+
+// ---------- GitHub ----------
+async function gh(pfad, opt = {}) {
+  const r = await fetch('https://api.github.com/repos/' + REPO + pfad, { ...opt, headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github.full+json', 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  if (r.status === 401) { sessionStorage.removeItem('hdm'); location.reload(); }
+  if (!r.ok) throw new Error('GitHub meldet Fehler ' + r.status);
+  return r.status === 204 ? null : r.json();
+}
+const signatur = () => `\n\n<!-- rolle: ${ROLLE} -->`;
+async function kommentieren(text) { await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: text + signatur() }) }); lade(true); }
+
+// ---------- Monate ----------
+function monateListe() {
+  const d = new Date(), out = [];
+  for (let i = 0; i < 6; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); out.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); }
+  return out;
+}
+const mName = (m) => NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+function statusVon(m) {
+  const i = ISSUES.find((x) => x.title.includes(m));
+  if (!i) return ['leer', 'leer'];
+  return i.frei ? ['frei', 'freigegeben'] : ['ent', 'Entwurf'];
+}
+function zeichneMonate() {
+  $('monate').innerHTML = '';
+  for (const m of monateListe()) {
+    const [k, t] = statusVon(m), btn = document.createElement('button');
+    btn.innerHTML = `${mName(m)}<span class="badge b-${k}">${t}</span>`;
+    if (m === MONAT) btn.className = 'akt';
+    btn.onclick = () => { MONAT = m; zeichne(); };
+    $('monate').appendChild(btn);
+  }
+}
+
+// ---------- Laden & Anzeigen ----------
+async function lade(still) {
+  if (!still) $('lade').style.display = 'block';
+  try {
+    const liste = await gh(`/issues?labels=${LABEL}&state=open&per_page=50`);
+    ISSUES = await Promise.all(liste.map(async (i) => {
+      const c = await gh(`/issues/${i.number}/comments?per_page=100`);
+      const texte = c.map((x) => x.body || '');
+      const letzteFrei = texte.map((t, n) => [t, n]).filter(([t]) => /Freigegeben\.|zurückgezogen|geändert auf|Vorteil \d geändert|ersetzt/.test(t)).pop();
+      return { ...i, kommentare: c, frei: !!letzteFrei && /Freigegeben\./.test(letzteFrei[0]) };
+    }));
+  } catch (e) { alert(e.message); }
+  $('lade').style.display = 'none';
+  zeichne();
+}
+function zeichne() {
+  zeichneMonate();
+  AKT = ISSUES.find((x) => x.title.includes(MONAT)) || null;
+  $('fristinfo').textContent = `Ausgewählt: ${mName(MONAT)} – bitte 10 Werktage vor Monatsbeginn eintragen und freigeben, spätestens 7 Werktage vorher.`;
+  $('detail').hidden = !AKT;
+  if (!AKT) return;
+  $('dtitel').textContent = mName(MONAT);
+  const texte = AKT.kommentare.map((c) => c.body || ''), letzte = texte[texte.length - 1] || '';
+  const konflikt = texte.some((t) => t.includes('schon ein Fahrzeug eingetragen')) && !texte.some((t) => t.includes('Bestätigt – das Fahrzeug wird ersetzt'));
+  $('b-ueber').hidden = !konflikt;
+  const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
+  const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
+  const arbeitet = AKT.kommentare.length && /neu eingelesen|wird ersetzt|Bestätigt/.test(letzte);
+  $('dstatus').innerHTML =
+    (AKT.frei ? '<div class="ok">✅ Freigegeben – geht am 01. automatisch live.</div>' : '<div class="warn">Noch nicht freigegeben.</div>') +
+    (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
+    (fin ? `<div class="ok">📥 <a href="${fin}" target="_blank">Finale Dateien herunterladen</a></div>` : '') +
+    (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption</a></div>` : '');
+  $('verlauf').innerHTML = AKT.kommentare.slice().reverse().map((c) => {
+    const rolle = /<!-- rolle: ([^>]+?) -->/.exec(c.body || '')?.[1];
+    return `<div class="c"><div class="wer">${new Date(c.created_at).toLocaleString('de-DE')} · ${rolle || (c.user.type === 'Bot' ? 'Automatik' : c.user.login)}</div>${c.body_html || ''}</div>`;
+  }).join('');
+}
+
+// ---------- Aktionen ----------
+$('eintragen').onclick = async () => {
+  const link = $('link').value.trim();
+  if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte einen Link auf ein Fahrzeug von caravan-huettl.de einfügen.</div>'; return; }
+  const v = (id) => $(id).value.trim() || '_No response_';
+  if (AKT && !confirm(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
+  const body = `### Monat\n\n${mName(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Eingetragen von\n\n${ROLLE}`;
+  $('eintragen').disabled = true;
+  try {
+    await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
+    $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 5 Minuten unten unter „Verlauf &amp; Vorschau“.</div>';
+    ['link', 'u1', 'u2', 'u3', 'p1', 'p2'].forEach((id) => ($(id).value = ''));
+    setTimeout(() => lade(true), 4000);
+  } catch (e) { $('neumeldung').innerHTML = `<div class="fehler">${e.message}</div>`; }
+  $('eintragen').disabled = false;
+};
+$('b-frei').onclick = () => confirm(`${mName(MONAT)} freigeben? Dann geht es am 01. automatisch live.`) && kommentieren('freigeben');
+$('b-neu').onclick = () => kommentieren('neu');
+$('b-zurueck').onclick = () => confirm('Freigabe wirklich zurückziehen?') && kommentieren('zurückziehen');
+$('b-ueber').onclick = async () => {
+  if (!confirm('Das bisherige Fahrzeug für diesen Monat wird ersetzt. Fortfahren?')) return;
+  if (!confirm('Wirklich überschreiben? Eine bestehende Freigabe wird aufgehoben.')) return;
+  await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'überschreiben' + signatur() }) });
+  await new Promise((r) => setTimeout(r, 4000));
+  await kommentieren('ja, überschreiben');
+};
+$('b-aendern').onclick = () => {
+  const was = $('aw').value, wert = $('awert').value.trim();
+  if (!wert) return;
+  kommentieren(was.startsWith('vorteil') ? `${was}: ${wert}` : `${was}: ${wert.replace(/[^0-9]/g, '')}`);
+  $('awert').value = '';
+};
+
+function start() {
+  $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE;
+  MONAT = monateListe()[1];
+  lade();
+  clearInterval(TIMER); TIMER = setInterval(() => lade(true), 30000);
+}
+const gemerkt = sessionStorage.getItem('hdm');
+if (gemerkt) { ({ TOKEN, ROLLE } = JSON.parse(gemerkt)); start(); }
+</script>
+</body>
+</html>
