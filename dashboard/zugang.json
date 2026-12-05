@@ -15,5 +15,19 @@
       "iter": 600000,
       "ct": "eKy/FICB1dpripId+TDR90A8eGIzi6avIl4Cq8YsbteOHQg6c/zz5s8sI53etWt4xs+0pFS/ffPQwJ5wBrVUSmmJvnvJFZ+o0pjY2ELi9dV1hlqb+X5MlE8K4W2Pp3lSLaah9q/pmOocVxZ5Og=="
     }
+  },
+  "einladungen": {
+    "1747ec738dee6f9b0d675184d91f03c15ade69b1da997bc70c18e2922ad32a81": {
+      "salt": "AAAA",
+      "iv": "AAAA",
+      "iter": 600000,
+      "ct": "AAAA",
+      "name": "Systemtest",
+      "an": "info@jennmade.de",
+      "von": "Systemtest",
+      "lesen": false,
+      "test": true,
+      "ablauf": "2026-12-12T15:39:44.200Z"
+    }
   }
 }
