@@ -123,14 +123,21 @@ button.sek{padding:12px 20px}
 <header><div class="marke"><img src="../logos/huettlrent-weiss.png" alt="HÜTTL Caravaning"><div><b>HÜTTL des Monats</b><span> · Dashboard</span></div></div><div style="display:flex;align-items:center;gap:12px"><button id="b-hilfe" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff"><b>?</b><span class="lang"> Einführung</span></button><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
 
 <main id="login" class="login">
-  <div class="k">
+  <div class="k" style="padding-top:0;overflow:hidden">
+    <div style="margin:0 -18px 18px;padding:22px 16px;background:linear-gradient(135deg,#1f6f78,#5aa63c);text-align:center"><img src="../logos/huettlrent-weiss.png" alt="HÜTTLrent" style="height:90px;max-width:80%;object-fit:contain"></div>
     <h2>Anmelden</h2>
     <label for="pw">Passwort</label>
     <input id="pw" type="password" autocomplete="current-password">
     <div class="leiste"><button id="anmelden">Anmelden</button></div>
     <p id="loginfehler" class="fehler" hidden></p>
+    <p style="margin-top:14px"><a href="#" id="pw-vergessen" style="font-weight:700">🔑 Passwort vergessen?</a></p>
+    <div id="vergessen-box" class="hint" hidden style="margin-top:6px">
+      Kein Problem: Schreib kurz an <b>info@jennmade.de</b> mit deinem Namen. Du bekommst dann eine E-Mail mit einem Link (48 Stunden gültig), über den du ein neues Passwort festlegst.
+      <div class="leiste" style="margin-top:10px"><a class="btn" id="vergessen-mail" href="mailto:info@jennmade.de?subject=Passwort%20vergessen%20%E2%80%93%20H%C3%9CTTL%20des%20Monats&body=Hallo%2C%0A%0Aich%20habe%20mein%20Passwort%20f%C3%BCr%20das%20Dashboard%20%E2%80%9EH%C3%9CTTL%20des%20Monats%E2%80%9C%20vergessen.%20Bitte%20schickt%20mir%20einen%20Link%20zum%20Zur%C3%BCcksetzen.%0A%0AName%3A%20%0A%0AViele%20Gr%C3%BC%C3%9Fe" style="display:inline-block;background:#2e7d32;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700">✉️ Zurücksetzen anfordern</a></div>
+    </div>
   </div>
 </main>
+<script>document.getElementById('pw-vergessen').onclick=(e)=>{e.preventDefault();const b=document.getElementById('vergessen-box');b.hidden=!b.hidden;};</script>
 
 <main id="app" hidden>
   <div class="k" id="testangebot" hidden style="border:3px solid #e07b00;background:#fff3e0;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
@@ -707,26 +714,31 @@ function emojiRegen(zeichen) {
     document.body.appendChild(e); setTimeout(() => e.remove(), 4500);
   }
 }
-// Lustiges Bild: Comic-Wohnwagen „Hütti“ mit täglich wechselndem Accessoire (eigene Zeichnung als SVG)
-function huetti(accessoire, spruch) {
-  const zubehoer = {
-    sonne: '<g><rect x="78" y="58" width="30" height="14" rx="6" fill="#222"/><rect x="118" y="58" width="30" height="14" rx="6" fill="#222"/><rect x="106" y="62" width="14" height="4" fill="#222"/></g>',
-    party: '<g><polygon points="118,6 98,46 138,46" fill="#FF6600"/><circle cx="118" cy="6" r="6" fill="#FFC20A"/><circle cx="110" cy="34" r="3" fill="#fff"/><circle cx="124" cy="24" r="3" fill="#fff"/></g>',
-    nikolaus: '<g><path d="M92 46 Q118 -6 152 30 L148 46 Z" fill="#e3262f"/><circle cx="154" cy="30" r="8" fill="#fff"/><rect x="88" y="42" width="66" height="10" rx="5" fill="#fff"/></g>',
-    blume: '<g transform="translate(150 44)"><circle r="6" fill="#FFC20A"/><circle cx="0" cy="-10" r="6" fill="#ff7eb6"/><circle cx="10" cy="0" r="6" fill="#ff7eb6"/><circle cx="0" cy="10" r="6" fill="#ff7eb6"/><circle cx="-10" cy="0" r="6" fill="#ff7eb6"/></g>',
-    kappe: '<g><path d="M86 48 Q118 14 150 48 Z" fill="#68B42D"/><rect x="132" y="44" width="34" height="7" rx="3" fill="#2f7d16"/></g>',
-  }[accessoire] || '';
-  return `<svg viewBox="0 0 260 170" width="100%" style="max-width:260px;display:block" role="img" aria-label="Lachender Comic-Wohnwagen">
-    <ellipse cx="120" cy="156" rx="96" ry="8" fill="rgba(0,0,0,.18)"/>
-    <rect x="40" y="40" width="160" height="96" rx="34" fill="#fff" stroke="#2A2A2A" stroke-width="4"/>
-    <rect x="40" y="96" width="160" height="10" fill="#68B42D"/>
-    <rect x="150" y="62" width="34" height="28" rx="8" fill="#bfe3f5" stroke="#2A2A2A" stroke-width="3"/>
-    <path d="M200 120 L236 128" stroke="#2A2A2A" stroke-width="5" stroke-linecap="round"/><circle cx="238" cy="128" r="5" fill="#2A2A2A"/>
-    <circle cx="96" cy="64" r="8" fill="#2A2A2A"/><circle cx="130" cy="64" r="8" fill="#2A2A2A"/><circle cx="98" cy="62" r="2.5" fill="#fff"/><circle cx="132" cy="62" r="2.5" fill="#fff"/>
-    <path d="M94 80 Q113 98 134 80" stroke="#2A2A2A" stroke-width="4" fill="#ff8a8a" stroke-linecap="round"/>
-    <circle cx="80" cy="80" r="6" fill="#ffb3b3"/><circle cx="148" cy="80" r="6" fill="#ffb3b3" opacity=".0"/>
-    <circle cx="80" cy="140" r="16" fill="#2A2A2A"/><circle cx="80" cy="140" r="6" fill="#bbb"/>
-    ${zubehoer}
+// Maskottchen „Hütti“: HÜTTL-Wohnwagen (Petrol, grüne Bauchbinde) – Pose wechselt nach Ampel und Jahreszeit (eigene Zeichnung als SVG)
+function huetti(pose, spruch) {
+  const augen = '<circle cx="84" cy="74" r="14" fill="#fff"/><circle cx="124" cy="74" r="14" fill="#fff"/><circle cx="87" cy="77" r="6.5" fill="#1d1f1b"/><circle cx="127" cy="77" r="6.5" fill="#1d1f1b"/><circle cx="89" cy="74" r="2.2" fill="#fff"/><circle cx="129" cy="74" r="2.2" fill="#fff"/>';
+  const laecheln = '<path d="M90 100 Q104 112 118 100" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>';
+  const lachen = '<path d="M86 98 Q104 120 122 98 Z" fill="#fff"/>';
+  const locke = '<path d="M62 44 Q52 18 76 26" fill="none" stroke="#68B42D" stroke-width="6" stroke-linecap="round"/>';
+  const p = {
+    standard: augen + laecheln + locke,
+    frei: augen + lachen + locke + '<path d="M48 96 L34 76" stroke="#1f6f78" stroke-width="9" stroke-linecap="round"/><rect x="22" y="58" width="20" height="20" rx="6" fill="#FFC20A"/><rect x="27" y="46" width="9" height="16" rx="4" fill="#FFC20A"/><circle cx="214" cy="30" r="17" fill="#68B42D"/><path d="M205 30 L211 36 L223 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    nikolaus: augen + laecheln + '<path d="M58 50 Q100 -8 168 36 Z" fill="#e3262f"/><rect x="52" y="40" width="112" height="13" rx="6.5" fill="#fff"/><circle cx="170" cy="34" r="9" fill="#fff"/>',
+    sonne: '<rect x="66" y="64" width="34" height="20" rx="8" fill="#1d1f1b"/><rect x="108" y="64" width="34" height="20" rx="8" fill="#1d1f1b"/><rect x="99" y="70" width="10" height="4" fill="#1d1f1b"/>' + lachen + locke + '<circle cx="218" cy="28" r="15" fill="#FFC20A"/><path d="M218 4 V9 M242 28 H237 M235 11 L231 15 M201 11 L205 15" stroke="#FFC20A" stroke-width="3.5" stroke-linecap="round"/>',
+    party: augen + lachen + '<polygon points="104,0 84,44 124,44" fill="#FF6600"/><circle cx="104" cy="0" r="6" fill="#FFC20A"/><circle cx="98" cy="30" r="3" fill="#fff"/><circle cx="110" cy="20" r="3" fill="#fff"/>',
+    blume: augen + laecheln + locke + '<g transform="translate(176 40)"><circle r="6" fill="#FFC20A"/><circle cy="-10" r="6" fill="#ff7eb6"/><circle cx="10" r="6" fill="#ff7eb6"/><circle cy="10" r="6" fill="#ff7eb6"/><circle cx="-10" r="6" fill="#ff7eb6"/></g>',
+    sorge: augen + '<path d="M70 56 L94 62 M138 56 L114 62" stroke="#1d1f1b" stroke-width="4" stroke-linecap="round"/><path d="M92 106 Q104 98 116 106" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M150 50 Q144 62 150 66 Q156 62 150 50 Z" fill="#8fd3ff"/>' + locke,
+    wecker: augen.replace(/r="6.5"/g, 'r="4"') + '<ellipse cx="104" cy="106" rx="9" ry="7" fill="#fff"/><g transform="translate(214 36)"><circle r="18" fill="#d62828"/><circle r="12" fill="#fff"/><path d="M0 -8 V0 L6 4" stroke="#1d1f1b" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="-14" cy="-16" r="6" fill="#d62828"/><circle cx="14" cy="-16" r="6" fill="#d62828"/></g><path d="M180 20 L172 14 M182 50 L172 54" stroke="#d62828" stroke-width="3" stroke-linecap="round"/>' + locke,
+  }[pose] || '';
+  return `<svg viewBox="0 0 260 175" width="100%" style="max-width:260px;display:block" role="img" aria-label="Hütti, das HÜTTL-Maskottchen">
+    <ellipse cx="110" cy="162" rx="96" ry="8" fill="rgba(0,0,0,.2)"/>
+    <rect x="30" y="40" width="160" height="104" rx="40" fill="#1f6f78" stroke="#fff" stroke-width="3"/>
+    <rect x="31.5" y="112" width="157" height="20" fill="#68B42D"/>
+    <text x="110" y="127" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui,sans-serif" letter-spacing="1">HÜTTL</text>
+    <rect x="146" y="60" width="32" height="28" rx="7" fill="#dff3f5"/>
+    <path d="M190 128 L226 138" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="228" cy="138" r="5" fill="#fff"/>
+    <circle cx="80" cy="146" r="17" fill="#1d1f1b" stroke="#fff" stroke-width="2"/><circle cx="80" cy="146" r="6.5" fill="#c9d1d3"/>
+    ${p}
   </svg><div class="sprechblase">${esc(spruch)}</div><div style="font-size:11px;opacity:.8;margin-top:4px">Illustration mit KI erstellt</div>`;
 }
 const HUETTI_SPRUECHE = ['Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
@@ -746,8 +758,20 @@ function zeichneMotivator() {
   const a = offen ? ampel(offen) : null;
   const tag = Math.floor(Date.now() / 864e5), tipp = TIPPS[tag % TIPPS.length], motivation = MOTIVATION[(tag * 7) % MOTIVATION.length], witz = WITZE[(tag * 3) % WITZE.length];
   const bt = besondererTag();
-  const acc = bt.heute && /Nikolaus|Weihnacht|Advent/.test(bt.heute[2]) ? 'nikolaus' : bt.heute && /Silvester|neues Jahr/.test(bt.heute[2]) ? 'party' : bt.heute && /Ostern|Valentin|Saisonstart/.test(bt.heute[2]) ? 'blume' : new Date().getMonth() === 11 ? 'nikolaus' : ['sonne', 'party', 'kappe', 'blume'][tag % 4];
-  const bild = huetti(acc, bt.heute ? bt.heute[2] : HUETTI_SPRUECHE[tag % HUETTI_SPRUECHE.length]);
+  // Pose: Ampel geht vor (rot/orange), dann besondere Tage, dann „alles freigegeben“, dann Jahreszeit
+  const mon = new Date().getMonth(), farbe = a ? a[0] : '';
+  let pose, spruch = bt.heute ? bt.heute[2] : HUETTI_SPRUECHE[tag % HUETTI_SPRUECHE.length];
+  if (farbe === '#d62828') { pose = 'wecker'; spruch = LESEN ? 'Hier wird es knapp – der nächste Monat ist noch nicht freigegeben.' : 'Schnell! Bitte heute noch eintragen und freigeben!'; }
+  else if (farbe === '#f08c00') { pose = 'sorge'; spruch = LESEN ? 'Der nächste Monat sollte bald freigegeben werden.' : 'Nicht vergessen: Die Frist läuft bald ab.'; }
+  else if (bt.heute && /Nikolaus|Weihnacht|Advent/.test(bt.heute[2])) pose = 'nikolaus';
+  else if (bt.heute && /Silvester|neues Jahr/.test(bt.heute[2])) pose = 'party';
+  else if (bt.heute && /Ostern|Valentin|Saisonstart/.test(bt.heute[2])) pose = 'blume';
+  else if (!offen) { pose = 'frei'; spruch = 'Alles freigegeben – Daumen hoch!'; }
+  else if (mon === 11) pose = 'nikolaus';
+  else if (mon >= 5 && mon <= 7) pose = 'sonne';
+  else if (mon >= 2 && mon <= 4) pose = 'blume';
+  else pose = ['standard', 'party', 'standard'][tag % 3];
+  const bild = huetti(pose, spruch);
   const spezial = bt.heute ? `<div style="margin-top:14px;background:#fff;color:#2A2A2A;border-radius:10px;padding:14px 16px;border:3px solid #FFC20A"><div style="font-size:22px;font-weight:800;color:#2A2A2A!important">${bt.heute[1]} ${esc(bt.heute[2])}</div><div id="ueberraschung" hidden style="margin-top:6px;font-size:17px;color:#2A2A2A!important">${esc(bt.heute[3])}</div><button id="b-ueber" style="margin-top:10px" onclick="document.getElementById('ueberraschung').hidden=false;this.remove();emojiRegen('${bt.heute[4]}')">🎁 Überraschung öffnen</button></div>`
     : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
   $('motivator').innerHTML = `<div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
@@ -1022,7 +1046,7 @@ async function lesepaketSpeichern() {
     const blob = await verschluesseln(JSON.stringify({ lese, post }), TOKEN);
     $('lp-lese').value = ''; $('lp-post').value = '';
     await adminBefehl({ aktion: 'lesepaket', blob }, 'Lese-Zugang einrichten');
-    m.innerHTML = '<div class="ok">✅ Schlüssel geprüft und verschlüsselt gespeichert. Jetzt Michael und Thomas neu einladen (alte Zugänge vorher sperren).</div>';
+    m.innerHTML = '<div class="ok">✅ Schlüssel geprüft und zum Speichern abgeschickt. Bitte ca. 1 Minute warten: Erst wenn oben „🔐 Lese-Zugang ist eingerichtet“ steht, Michael und Thomas neu einladen (die neue Einladung ersetzt die alte).</div>';
   } catch (e) { m.innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
 }
 

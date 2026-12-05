@@ -55,5 +55,12 @@
       "benachrichtigen": false,
       "ablauf": "2026-12-12T20:36:43.169Z"
     }
+  },
+  "lesepaket": {
+    "salt": "rLyI+rToioNFxcETPu4VIw==",
+    "iv": "sTwHoxEIj3QlrUj/",
+    "iter": 600000,
+    "ct": "T8TJHm/2okl7aSXqr6rni2INrKtGqvSHfNxUzWlD+aszvTozcO5bypsTlNQGlUSPzqJga5rxw45Za5f51jIZyM0rcxIKxT9voXqmHOGcwec7FEqojEUMqEmx+vukU0TpBLEvsPe/CLZqB9Gvl/VtpHv0VBE69c59jtZmxJgf/2K2ni4XyQXstlzSbSmdNsOI+jb0hCvLoLk8VKFytLNqZ+WM0Ego3wY/QTFZUb+LqOjernGmUCMTvu2GkHeYrJzBL4pbFj3eEel1xasJBQJsjuFAEYOnXIh2PK4reeW8Og==",
+    "seit": "2026-12-05T20:57:00.251Z"
   }
 }
