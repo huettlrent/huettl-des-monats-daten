@@ -36,9 +36,16 @@ button:disabled{opacity:.5;cursor:wait}
 .login{max-width:420px;margin:12vh auto}
 #lade{position:fixed;right:14px;bottom:14px;background:#111;color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none}
 @media(max-width:640px){.zwei{grid-template-columns:1fr}main{padding:12px}.leiste button{flex:1 1 100%}}
+body.test header{background:repeating-linear-gradient(-45deg,#e07b00 0 18px,#c96d00 18px 36px)}
+body.test header b{color:#111}
+body.test .k{border:3px dashed #e07b00}
+body.test main{background:#fff3e0}
+#testband{display:none;position:sticky;top:0;z-index:40;background:#e07b00;color:#fff;text-align:center;font:900 16px system-ui;letter-spacing:.06em;padding:10px 12px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+body.test #testband{display:block}
 </style>
 </head>
 <body>
+<div id="testband">🧪 TESTMODUS – hier geht nichts auf die Website · <span style="text-decoration:underline;cursor:pointer" onclick="document.getElementById('testmodus').click()">Testmodus beenden</span></div>
 <header><div><b>HÜTTL des Monats</b> · Dashboard</div><div style="display:flex;align-items:center;gap:12px"><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
 
 <main id="login" class="login">
@@ -134,7 +141,7 @@ button:disabled{opacity:.5;cursor:wait}
     <div id="rmeldung"></div>
   </div>
 </main>
-<div id="uhr" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1d1f1b;color:#fff;padding:12px 16px;font:600 15px system-ui;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.25)"><span style="font-size:22px">⏱</span><div style="flex:1"><div id="uhrtext">Wird verarbeitet …</div><div style="height:6px;background:#444;border-radius:3px;margin-top:6px;overflow:hidden"><div id="uhrbalken" style="height:100%;width:0;background:#FFC20A;transition:width 1s linear"></div></div></div><b id="uhrzeit" style="font-variant-numeric:tabular-nums;color:#FFC20A">0:00</b></div>
+<div id="uhr" style="position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1d1f1b;color:#fff;padding:12px 16px;font:600 15px system-ui;display:none;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.25)"><span style="font-size:22px">⏱</span><div style="flex:1"><div id="uhrtext">Wird verarbeitet …</div><div style="height:6px;background:#444;border-radius:3px;margin-top:6px;overflow:hidden"><div id="uhrbalken" style="height:100%;width:0;background:#FFC20A;transition:width 1s linear"></div></div></div><b id="uhrzeit" style="font-variant-numeric:tabular-nums;color:#FFC20A">0:00</b></div>
 <div id="lade">Wird verarbeitet …</div>
 
 <script>
@@ -185,7 +192,7 @@ async function kommentieren(text) {
 function uhrStart(minuten, monat) { sessionStorage.setItem('hdm-uhr', JSON.stringify({ start: Date.now(), minuten, monat })); uhrTick(); }
 function uhrTick() {
   const u = JSON.parse(sessionStorage.getItem('hdm-uhr') || 'null');
-  if (!u) { $('uhr').hidden = true; return; }
+  if (!u) { $('uhr').style.display = 'none'; return; }
   const sek = Math.floor((Date.now() - u.start) / 1000), ges = u.minuten * 60;
   // fertig, sobald nach dem Start eine neue Antwort der Automatik im Monat steht
   const i = ISSUES.filter((x) => x.title.includes(u.monat)).sort((a, b) => b.number - a.number)[0];
@@ -193,9 +200,9 @@ function uhrTick() {
   if (fertig || sek > ges * 3) {
     sessionStorage.removeItem('hdm-uhr');
     $('uhrtext').textContent = fertig ? '✅ Fertig – die Vorschau ist aktualisiert.' : 'Dauert ungewöhnlich lange – bitte später neu laden.';
-    $('uhrbalken').style.width = '100%'; setTimeout(() => ($('uhr').hidden = true), 6000); return;
+    $('uhrbalken').style.width = '100%'; setTimeout(() => ($('uhr').style.display = 'none'), 6000); return;
   }
-  $('uhr').hidden = false; $('uhr').style.display = 'flex';
+  $('uhr').style.display = 'flex';
   $('uhrzeit').textContent = `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`;
   $('uhrtext').textContent = sek < ges ? `Wird verarbeitet – dauert ca. ${u.minuten} Min.` : 'Gleich fertig …';
   $('uhrbalken').style.width = Math.min(97, (sek / ges) * 100) + '%';
@@ -208,7 +215,9 @@ const istTest = (m) => (m || '').startsWith('2099-');
 function monateListe() {
   if (TEST) return ['2099-01', '2099-02', '2099-03'];
   const d = new Date(), out = [];
-  for (let i = 0; i < 6; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); out.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); }
+  // laufender Monat nur, wenn dafür etwas eingetragen ist (z. B. live für Preisänderungen), sonst ab nächstem Monat
+  for (let i = 0; i < 7; i++) {
+    if (i === 0 && !ISSUES.some((x) => x.title.includes(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`))) continue; const x = new Date(d.getFullYear(), d.getMonth() + i, 1); out.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); }
   return out;
 }
 const mName = (m) => istTest(m) ? 'TEST ' + +m.slice(5) : NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
@@ -423,13 +432,13 @@ async function resetSeite(code) {
 $('abmelden').onclick = () => { sessionStorage.removeItem('hdm'); TOKEN = ADMINKEY = null; location.replace(location.pathname); };
 $('testmodus').onchange = () => {
   TEST = $('testmodus').checked; sessionStorage.setItem('hdm-test', TEST ? '1' : '0');
-  $('testhinweis').hidden = !TEST; document.body.style.background = TEST ? '#fff8e1' : '';
-  MONAT = monateListe()[TEST ? 0 : 1]; lade();
+  $('testhinweis').hidden = !TEST; document.body.classList.toggle('test', TEST);
+  MONAT = monateListe()[0]; lade();
 };
 function start() {
   $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE; $('abmelden').hidden = false;
-  $('testmodus').checked = TEST; $('testhinweis').hidden = !TEST; document.body.style.background = TEST ? '#fff8e1' : '';
-  MONAT = monateListe()[TEST ? 0 : 1];
+  $('testmodus').checked = TEST; $('testhinweis').hidden = !TEST; document.body.classList.toggle('test', TEST);
+  MONAT = monateListe()[0];
   if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
   lade();
   clearInterval(TIMER); TIMER = setInterval(() => lade(true), 20000);
