@@ -39,7 +39,7 @@
       // ohne UVP/Ersparnis: die zugehörigen Hinweise ausblenden
       if (!d.ersparnis) b.querySelectorAll('.hdm-save').forEach(function (x) { x.hidden = true; x.style.display = 'none'; });
       if (!d.uvp) b.querySelectorAll('[data-hdm="uvp"]').forEach(function (x) { var p = x.closest('small,s') || x; p.style.display = 'none'; });
-      if (d.kiErzeugt) { var ki = document.createElement('small'); ki.textContent = 'Mit KI erstellt'; ki.className = 'hdm-ki'; b.appendChild(ki); }
+      if (d.kiErzeugt) { var ki = document.createElement('small'); ki.textContent = 'KI-generiert' + (d.kiArt ? ': ' + d.kiArt : ''); ki.className = 'hdm-ki'; b.appendChild(ki); }
       b.hidden = false;
     });
   }).catch(function () {});

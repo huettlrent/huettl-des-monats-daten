@@ -99,7 +99,13 @@ body.test #testband{display:block}
       <div><label>Neuer Wert</label><input id="awert" maxlength="40"></div>
     </div>
     <div class="leiste"><button class="sek" id="b-aendern">Übernehmen</button></div>
-    <p class="hint">Jede Änderung hebt eine Freigabe auf – danach bitte erneut freigeben. Preis, UVP und Vorteile aus dem Inserat werden ohnehin stündlich live gespiegelt; selbst festgelegte Werte bleiben.</p>
+    <p class="hint">Ist der Monat freigegeben, geht die Änderung sofort live – die Freigabe bleibt. Selbst festgelegte Werte werden nicht mehr vom Inserat überschrieben.</p>
+    <h3>KI-Kennzeichnung (EU AI Act)</h3>
+    <div class="zwei">
+      <div><label for="kiart">Wurde etwas mit KI erzeugt?</label><select id="kiart"><option value="nein">Nein – echtes Foto, nur freigestellt</option><option>Bild</option><option>Video</option><option>Ton</option><option>Text</option><option>Bild, Ton</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="sek" id="b-ki">Kennzeichnung übernehmen</button></div>
+    </div>
+    <p class="hint" id="kistand">Freistellen eines echten Fotos ist keine KI-Erzeugung – dann bleibt „Nein“. Sobald z. B. ein KI-Bild, ein KI-Video oder eine KI-Stimme dazukommt: hier auswählen. Die Kennzeichnung erscheint dann auf Post, Story, Reel, Caption und Website.</p>
     <h3>Verlauf &amp; Vorschau</h3>
     <div class="verlauf" id="verlauf"></div>
   </div>
@@ -273,6 +279,9 @@ function zeichne() {
   $('detail').hidden = !AKT;
   if (!AKT) return;
   $('dtitel').textContent = mName(MONAT);
+  const kiK = AKT.kommentare.map((c) => c.body || '').filter((t) => /KI-Kennzeichnung (gesetzt|entfernt)/.test(t)).pop();
+  const kiArt = kiK && /gesetzt: „KI-generiert: ([^“]+)“/.exec(kiK)?.[1];
+  $('kiart').value = kiArt && [...$('kiart').options].some((o) => o.value === kiArt) ? kiArt : 'nein';
   const texte = AKT.kommentare.map((c) => c.body || ''), letzte = texte[texte.length - 1] || '';
   const konflikt = texte.some((t) => t.includes('schon ein Fahrzeug eingetragen')) && !texte.some((t) => t.includes('Bestätigt – das Fahrzeug wird ersetzt'));
   $('b-ueber').hidden = !konflikt;
@@ -408,6 +417,11 @@ document.querySelectorAll('[data-t3]').forEach((b) => (b.onclick = async () => {
   catch { $('t3code').select(); $('ameldung').innerHTML = '<div class="warn">Bitte den markierten Code mit Strg/Cmd + C kopieren.</div>'; }
 }));
 
+$('b-ki').onclick = () => {
+  const v = $('kiart').value;
+  if (!confirm(v === 'nein' ? 'KI-Kennzeichnung entfernen (keine KI-Inhalte)?' : `Als „KI-generiert: ${v}“ kennzeichnen? Das erscheint auf allen Bildern, im Reel, in der Caption und auf der Website.`)) return;
+  kommentieren(`ki: ${v}`);
+};
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code) {
   $('login').hidden = true; $('resetseite').hidden = false;
