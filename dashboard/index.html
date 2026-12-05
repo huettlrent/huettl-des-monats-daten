@@ -428,10 +428,28 @@ async function kommentieren(text) {
   uhrStart(/^(neu|freigeben)/.test(text) ? 11 : 2, MONAT); lade(true);
 }
 // ---------- Uhr: wie lange dauert die Übertragung? ----------
-function uhrStart(minuten, monat) { sessionStorage.setItem('hdm-uhr', JSON.stringify({ start: Date.now(), minuten, monat })); uhrTick(); }
+function uhrStart(minuten, monat) {
+  sessionStorage.setItem('hdm-uhr', JSON.stringify({ start: Date.now(), minuten, monat }));
+  FERTIG_OFFEN = false; $('uhr').style.background = '#1d1f1b'; document.title = TITEL;
+  try { if (minuten >= 5 && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
+  uhrTick();
+}
+const TITEL = document.title; let FERTIG_OFFEN = false;
+function fertigMelden() {
+  // bleibt stehen, bis man draufklickt – plus Ton, Tab-Titel und (falls erlaubt) Mitteilung am Rechner/Handy
+  FERTIG_OFFEN = true; $('uhr').style.display = 'flex'; $('uhr').style.background = '#2e7d32';
+  $('uhrtext').innerHTML = '✅ <b>Fertig!</b> Die Vorschau ist da. <button id="uhr-ansehen" style="margin-left:8px;padding:6px 12px;min-height:0;font-size:14px">Ansehen</button>';
+  $('uhrbalken').style.width = '100%'; $('uhrzeit').textContent = '✕'; $('uhrzeit').style.cursor = 'pointer';
+  document.title = '✅ Fertig – ' + TITEL;
+  const weg = () => { FERTIG_OFFEN = false; $('uhrzeit').style.cursor = ''; $('uhr').style.display = 'none'; $('uhr').style.background = '#1d1f1b'; document.title = TITEL; };
+  $('uhr-ansehen').onclick = () => { weg(); $('verlauf').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('uhrzeit').onclick = weg;
+  try { const a = new AudioContext(); [0, 0.18].forEach((t, n) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = n ? 880 : 660; g.gain.setValueAtTime(0.15, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.3); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.3); }); } catch {}
+  try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('HÜTTL des Monats', { body: '✅ Fertig – die Vorschau ist da.' }); } catch {}
+}
 function uhrTick() {
   const u = JSON.parse(sessionStorage.getItem('hdm-uhr') || 'null');
-  if (!u) { $('uhr').style.display = 'none'; return; }
+  if (!u) { if (!FERTIG_OFFEN) $('uhr').style.display = 'none'; return; }
   const sek = Math.floor((Date.now() - u.start) / 1000), ges = u.minuten * 60;
   // fertig, sobald nach dem Start eine neue Antwort der Automatik im Monat steht
   if (u.monat === '__einladung__') { const sek2 = Math.floor((Date.now() - u.start) / 1000); $('uhr').style.display = 'flex'; $('uhrzeit').textContent = `${Math.floor(sek2 / 60)}:${String(sek2 % 60).padStart(2, '0')}`; $('uhrtext').textContent = 'Einladung wird verschickt …'; $('uhrbalken').style.width = Math.min(97, sek2 / 0.9) + '%'; if (sek2 > 300) sessionStorage.removeItem('hdm-uhr'); return; }
@@ -439,6 +457,7 @@ function uhrTick() {
   const fertig = i && i.kommentare.some((c) => c.user?.type === 'Bot' && new Date(c.created_at) > new Date(u.start + 5000));
   if (fertig || sek > ges * 3) {
     sessionStorage.removeItem('hdm-uhr');
+    if (fertig && u.minuten >= 5) return fertigMelden();
     $('uhrtext').textContent = fertig ? '✅ Fertig – die Vorschau ist aktualisiert.' : 'Dauert ungewöhnlich lange – bitte später neu laden.';
     $('uhrbalken').style.width = '100%'; setTimeout(() => ($('uhr').style.display = 'none'), 6000); return;
   }
@@ -453,7 +472,7 @@ setInterval(uhrTick, 1000);
 let TEST = sessionStorage.getItem('hdm-test') === '1';
 const istTest = (m) => (m || '').startsWith('2099-');
 function monateListe() {
-  if (TEST) return ['2099-01', '2099-02', '2099-03'];
+  if (TEST) return ['2099-01'];
   const d = new Date(), out = [];
   // laufender Monat nur, wenn dafür etwas eingetragen ist (z. B. live für Preisänderungen), sonst ab nächstem Monat
   for (let i = 0; i < 7; i++) {
@@ -552,7 +571,7 @@ $('eintragen').onclick = async () => {
   try {
     await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
     uhrStart(11, MONAT);
-    $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 11 Minuten unten (du kannst das Fenster solange schließen) unter „Verlauf &amp; Vorschau“.</div>';
+    $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 11 Minuten unten unter „Verlauf &amp; Vorschau“. Lass das Dashboard offen (es darf im Hintergrund sein) – wenn es fertig ist, gibt es einen Ton und eine grüne Meldung.</div>';
     ['link', 'u1', 'u2', 'u3', 'p1', 'p2'].forEach((id) => ($(id).value = ''));
     setTimeout(() => lade(true), 4000);
   } catch (e) { $('neumeldung').innerHTML = `<div class="fehler">${e.message}</div>`; }
@@ -873,7 +892,7 @@ const TOUR = [
   { el: '#motivator', titel: 'Dein Überblick', text: 'Hier siehst du auf einen Blick, welcher Monat als Nächstes dran ist und wie viel Zeit bleibt – plus einen Tipp des Tages.' },
   { el: '#monate', titel: 'Monat wählen & Ampel', text: 'Wähle den Monat aus. Die Ampel zeigt den Stand: <b style="color:#2e9d2e">grün</b> = freigegeben, <b style="color:#f08c00">orange</b> = noch 5 Tage, <b style="color:#d62828">rot</b> = nur noch 2 Tage. Spätestens <b>8 Tage vor Monatsbeginn</b> muss freigegeben sein – danach ist der Monat gesperrt.' },
   { el: '#neu', titel: 'Fahrzeug eintragen', text: 'Den Link aus der Fahrzeugbörse auf caravan-huettl.de einfügen (Fahrzeug öffnen → Adresse oben kopieren) und auf „Eintragen“ klicken. Bild, Preis, Logo, Post, Story, Reel und Caption entstehen automatisch.<br><br>💡 Die 3 Vorteile direkt ins Inserat schreiben: <code>Vorteil 1: …</code>, <code>Vorteil 2: …</code>, <code>Vorteil 3: …</code>' },
-  { titel: 'Die Uhr ⏱', text: 'Nach dem Eintragen erscheint unten eine Uhr. Die Verarbeitung dauert ca. <b>11 Minuten</b> – du kannst das Fenster solange schließen. Danach erscheint die Vorschau mit Post und Story.' },
+  { titel: 'Die Uhr ⏱', text: 'Nach dem Eintragen erscheint unten eine Uhr. Die Verarbeitung dauert ca. <b>11 Minuten</b> – lass das Fenster einfach offen (darf im Hintergrund sein) – wenn es fertig ist, gibt es einen Ton und eine grüne Meldung. Danach erscheint die Vorschau mit Post und Story.' },
   { el: '#detail', titel: 'Prüfen, ändern, freigeben', text: 'Hier siehst du die Vorschau, kannst Vorteile oder Preise ändern und am Ende auf <b>„Freigeben“</b> klicken. Dann geht der HÜTTL des Monats am 01. um 00:01 Uhr automatisch live. Preis und Vorteile werden stündlich aus dem Inserat aktualisiert.' },
   { el: '#einladen', titel: 'Kollegen einladen 👥', text: 'Lade Kollegen ein – jeder bekommt einen eigenen Zugang mit eigenem Passwort.' },
   { el: '#vorschlag', titel: 'Deine Ideen 💡', text: 'Was könnte besser sein? Schreib es hier rein – jede Idee kommt direkt bei Jennmade an.' },
