@@ -398,6 +398,7 @@ async function anmelden() {
     if (ROLLE === 'Admin') ADMINKEY = await adminSchluessel($('pw').value);
     try { localStorage.setItem('hdm-mail', mail); } catch {}
     sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN }));
+    sessionStorage.setItem('hdm-neu', '1');
     start();
   } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
   $('anmelden').disabled = false;
@@ -628,10 +629,11 @@ async function adminLaden() {
       (st.aenderungen?.length ? '<h3>Änderungsprotokoll</h3><div class="verlauf" style="max-height:300px"><table style="width:100%;font-size:13px;border-collapse:collapse">' +
         '<tr><th style="text-align:left">Wann</th><th style="text-align:left">Wer</th><th style="text-align:left">Monat</th><th style="text-align:left">Was</th><th style="text-align:left">Alt → Neu</th></tr>' +
         st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
-      '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
+      '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}<br><small style="color:#555" data-anw="${esc(z.key)}" data-an="${esc(z.an || '')}">…</small></span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
       ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
       '' + ($('lpstand').innerHTML = st.lesepaket ? '<div class="ok">🔐 Lese-Zugang ist eingerichtet' + (typeof st.lesepaket === 'string' ? ' (seit ' + new Date(st.lesepaket).toLocaleDateString('de-DE') + ')' : '') + '.</div>' : '<div class="warn">Noch nicht eingerichtet – „Nur ansehen“ ist bisher nur in der Oberfläche gesperrt.</div>', '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
+    anwFuellen(st);
     if ($('a-alle-sperren')) $('a-alle-sperren').onclick = async () => await frage('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && await frage('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
     $('astand').querySelectorAll('[data-glocke]').forEach((b) => (b.onclick = async () => {
       const ein = !b.dataset.ein; let mail = b.dataset.an;
@@ -1025,9 +1027,10 @@ async function einladungslisteLaden() {
   try {
     const i = await adminIssue(), st = JSON.parse(/```json\s*([\s\S]*?)```/.exec(i.body || '')?.[1] || 'null');
     if (!st) { $('einliste').innerHTML = '<p class="hint">Noch keine Einladungen.</p>'; return; }
-    const offen = (st.einladungenOffen || []).map((e) => `<div class="einzeile">📧 <b>${esc(e.name)}</b> <span class="hint" style="margin:0">(${esc(e.an)})</span> – E-Mail verschickt, <b>wartet auf Passwort</b> · Link gültig bis ${new Date(e.ablauf).toLocaleDateString('de-DE')}${e.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${e.test ? ' · <span class="badge b-ent">Test</span>' : ''}</div>`);
-    const da = (st.zugaenge || []).map((z) => `<div class="einzeile">✅ <b>${esc(z.name)}</b> – Zugang eingerichtet${z.seit ? ' am ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}${z.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' · <span class="badge b-ent">Test</span>' : ''}${z.zweifaktor ? ' · <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.benachrichtigen ? ' · 🔔' : ''}</div>`);
+    const offen = (st.einladungenOffen || []).map((e) => `<div class="einzeile">📧 <b>${esc(e.name)}</b> <span class="hint" style="margin:0">(${esc(e.an)})</span> – E-Mail verschickt, <b>wartet auf Passwort</b> · Link gültig bis ${new Date(e.ablauf).toLocaleDateString('de-DE')}${e.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${e.test ? ' · <span class="badge b-ent">Test</span>' : ''}<br><small style="color:#555" data-anw="" data-an="${esc(e.an || '')}">…</small></div>`);
+    const da = (st.zugaenge || []).map((z) => `<div class="einzeile">✅ <b>${esc(z.name)}</b> – Zugang eingerichtet${z.seit ? ' am ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}${z.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' · <span class="badge b-ent">Test</span>' : ''}${z.zweifaktor ? ' · <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.benachrichtigen ? ' · 🔔' : ''}<br><small style="color:#555" data-anw="${esc(z.key)}" data-an="${esc(z.an || '')}">…</small></div>`);
     $('einliste').innerHTML = [...offen, ...da].join('') || '<p class="hint">Noch keine Einladungen.</p>';
+    anwFuellen(st);
     const anzahl = (st.zugaenge || []).length + (st.einladungenOffen || []).length, max = st.maxPersonen || 8;
     $('ein-zaehler').innerHTML = `👥 <b>${anzahl} von ${max}</b> Personen eingeladen bzw. eingerichtet.${anzahl >= max ? ' <b style="color:#c62828">Maximum erreicht – zuerst einen Zugang sperren.</b>' : ''}`;
     $('b-einladen').disabled = anzahl >= max;
@@ -1057,14 +1060,58 @@ async function ghPost(pfad, opt = {}) {
   return r.status === 204 ? null : r.json();
 }
 async function postfach(body) {
-  let l = await ghPost('/issues?state=open&per_page=5');
-  const i = l[0] || (await ghPost('/issues', { method: 'POST', body: JSON.stringify({ title: 'Postfach', body: 'Weiterleitung für Lese-Zugänge. Bitte nicht bearbeiten.' }) }));
+  let l = await ghPost('/issues?state=open&per_page=50');
+  const i = l.find((x) => x.title === 'Postfach') || (await ghPost('/issues', { method: 'POST', body: JSON.stringify({ title: 'Postfach', body: 'Weiterleitung für Lese-Zugänge. Bitte nicht bearbeiten.' }) }));
   await ghPost(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
 }
 async function befehlPosten(body) {
   if (POSTTOKEN) return postfach(body);
   const i = await adminIssue();
   await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
+}
+// ---------- Anwesenheit: letzter Login & „gerade online“ (liegt im Postfach – dort lösen Änderungen keine Abläufe aus) ----------
+let ANW_TOKEN = null, ANW_ISSUE = null, ANW_TIMER = null, ANW_ST = null;
+const ANW_TITEL = (k) => 'Anwesenheit ' + k;
+async function anwToken() {
+  if (ANW_TOKEN) return ANW_TOKEN;
+  if (POSTTOKEN) return (ANW_TOKEN = POSTTOKEN);
+  try { const z = await (await fetch('zugang.json', { cache: 'no-store' })).json(); return z.lesepaket ? (ANW_TOKEN = JSON.parse(await entschluesseln(z.lesepaket, TOKEN)).post || null) : null; } catch { return null; }
+}
+async function anwApi(pfad, opt = {}) {
+  const t = await anwToken(); if (!t) return null;
+  const r = await fetch('https://api.github.com/repos/' + POSTREPO + pfad, { ...opt, cache: 'no-store', headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+  return r.ok ? r.json() : null;
+}
+async function anwListe() { return ((await anwApi('/issues?state=open&per_page=50')) || []).filter((i) => /^Anwesenheit /.test(i.title)); }
+async function anwPuls() {
+  if (!ROLLENKEY || ROLLE === 'Admin' || document.hidden) return;
+  try {
+    const neu = sessionStorage.getItem('hdm-neu') === '1', jetzt = new Date().toISOString();
+    if (!ANW_ISSUE) ANW_ISSUE = (await anwListe()).find((x) => x.title === ANW_TITEL(ROLLENKEY)) || null;
+    let d = {}; try { d = JSON.parse(ANW_ISSUE?.body || '{}'); } catch {}
+    const body = JSON.stringify({ name: ROLLE, login: neu || !d.login ? jetzt : d.login, puls: jetzt });
+    const r = ANW_ISSUE ? await anwApi('/issues/' + ANW_ISSUE.number, { method: 'PATCH', body: JSON.stringify({ body }) })
+      : await anwApi('/issues', { method: 'POST', body: JSON.stringify({ title: ANW_TITEL(ROLLENKEY), body }) });
+    if (r) { ANW_ISSUE = r; if (neu) sessionStorage.removeItem('hdm-neu'); }
+  } catch {}
+}
+async function anwFuellen(st) {
+  ANW_ST = st;
+  const els = document.querySelectorAll('[data-anw]'); if (!els.length) return;
+  let l = []; try { l = await anwListe(); } catch {}
+  const mails = st.mails || [], fmt = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  for (const el of els) {
+    const k = el.dataset.anw, an = (el.dataset.an || (k === 'huettl' ? st.einstellungen?.erinnerungAn?.[0] : '') || '').toLowerCase(), teile = [];
+    if (k) {
+      const i = l.find((x) => x.title === ANW_TITEL(k)); let d = {}; try { d = JSON.parse(i?.body || '{}'); } catch {}
+      const puls = i ? new Date(i.updated_at).getTime() : 0;
+      teile.push(puls && Date.now() - puls < 150000 ? '<b style="color:#2e7d32">🟢 gerade online</b>' : puls ? `⚪ zuletzt aktiv ${fmt(puls)}` : '⚪ noch kein Login erfasst');
+      if (d.login) teile.push(`letzter Login ${fmt(d.login)}`);
+    }
+    const m = an ? mails.find((x) => String(x.an || '').toLowerCase().includes(an)) : null;
+    teile.push(m ? `letzte Mail ${fmt(m.zeit)} (${esc(m.art)}${m.ok ? '' : ' – ' + esc(m.status)})` : 'letzte Mail: keine im Protokoll');
+    el.innerHTML = teile.join(' · ');
+  }
 }
 // ---------- Admin: Lese-Zugang (Lese- + Postfach-Schlüssel) hinterlegen ----------
 async function lesepaketSpeichern() {
@@ -1130,6 +1177,8 @@ function start() {
   $('vorschlag').hidden = ROLLE === 'Admin';
   lade();
   clearInterval(TIMER); TIMER = setInterval(() => lade(true), 20000);
+  anwPuls(); clearInterval(ANW_TIMER); ANW_TIMER = setInterval(() => { anwPuls(); if (ANW_ST) anwFuellen(ANW_ST); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) anwPuls(); });
 }
 const gemerkt = sessionStorage.getItem('hdm');
 const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1], einCode = /^#einladung=([0-9a-f]{64})$/.exec(location.hash)?.[1];
