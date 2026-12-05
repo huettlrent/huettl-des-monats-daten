@@ -62,6 +62,7 @@ button:disabled{opacity:.5;cursor:wait}
     <h2>Fahrzeug eintragen</h2>
     <label for="link">Link zum Inserat</label>
     <input id="link" placeholder="https://www.caravan-huettl.de/verkauf/fahrzeuge/f/…">
+    <div class="warn" style="font-size:14px"><b>Wichtig:</b> Den Link bitte aus der Fahrzeugbörse auf <a href="https://www.caravan-huettl.de/verkauf/fahrzeuge/" target="_blank" rel="noopener">caravan-huettl.de/verkauf/fahrzeuge</a> nehmen: Fahrzeug dort öffnen und die Adresse oben aus dem Browser kopieren. Sie sieht so aus: <code style="word-break:break-all">https://www.caravan-huettl.de/verkauf/fahrzeuge/f/27788768</code></div>
     <p class="hint">Preise, Bild, Logo, Post, Story, Reel und Caption entstehen automatisch.</p>
     <details><summary style="cursor:pointer;margin-top:12px;font-weight:700">Vorteile oder Preis selbst festlegen (optional)</summary>
       <label>Vorteil 1</label><input id="u1" maxlength="40" placeholder="leer = Vorschlag aus dem Inserat">
@@ -92,6 +93,36 @@ button:disabled{opacity:.5;cursor:wait}
     <h3>Verlauf &amp; Vorschau</h3>
     <div class="verlauf" id="verlauf"></div>
   </div>
+  <div class="k" id="admin" hidden>
+    <h2>Admin</h2>
+    <div id="astand"><p class="hint">Stand wird geladen …</p></div>
+    <h3>Website</h3>
+    <div class="leiste"><button class="rot" id="a-notaus">Not-Stopp: Anzeige sofort ausblenden</button><button class="sek" id="a-neustart">Neustart: wieder anzeigen</button></div>
+    <h3>E-Mail-Adressen</h3>
+    <label for="a-mj">Meldungen zu Eingaben &amp; finale Dateien an</label><input id="a-mj" placeholder="info@jennmade.de">
+    <label for="a-ea">Erinnerungen an HÜTTLrent</label><input id="a-ea" placeholder="a.schoepplein@huettlrent.de, verkauf@huettlrent.de">
+    <label for="a-ec">Erinnerungen in Kopie (CC)</label><input id="a-ec" placeholder="info@jennmade.de">
+    <p class="hint">Mehrere Adressen mit Komma trennen.</p>
+    <div class="leiste"><button class="sek" id="a-mails">E-Mail-Adressen speichern</button></div>
+    <h3>HÜTTLrent-Zugang</h3>
+    <label for="a-ran">Link zum Passwort-Setzen schicken an</label><input id="a-ran" type="email" placeholder="name@huettlrent.de">
+    <p class="hint">Die Person bekommt eine E-Mail mit einem Link (48 Stunden gültig, nur einmal nutzbar) und legt ihr Passwort selbst fest. Das alte Passwort gilt danach nicht mehr. Funktioniert auch, um einen gesperrten Zugang wieder freizuschalten.</p>
+    <div class="leiste"><button class="sek" id="a-reset">Link verschicken</button><button class="rot" id="a-sperren">Zugang sperren</button></div>
+    <div id="ameldung"></div>
+    <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Einrichtung (einmalig): Admin-Schlüssel</summary>
+      <p class="hint">Damit nur du Admin-Befehle geben kannst, braucht GitHub diesen Schlüssel als Secret <b>ADMIN_SCHLUESSEL</b> (Repository huettl-des-monats → Settings → Secrets and variables → Actions). Er entsteht aus deinem Admin-Passwort und ändert sich nur, wenn sich das Passwort ändert.</p>
+      <div class="leiste"><button class="sek" id="a-key">Schlüssel kopieren</button></div>
+    </details>
+  </div>
+</main>
+<main id="resetseite" class="login" hidden>
+  <div class="k">
+    <h2>Neues Passwort festlegen</h2>
+    <label for="r1">Neues Passwort (mind. 12 Zeichen)</label><input id="r1" type="password" autocomplete="new-password">
+    <label for="r2">Passwort wiederholen</label><input id="r2" type="password" autocomplete="new-password">
+    <div class="leiste"><button id="r-los">Passwort speichern</button></div>
+    <div id="rmeldung"></div>
+  </div>
 </main>
 <div id="lade">Wird verarbeitet …</div>
 
@@ -117,7 +148,8 @@ async function anmelden() {
       try { TOKEN = await entschluesseln(eintrag, $('pw').value); ROLLE = eintrag.name || rolle; break; } catch {}
     }
     if (!TOKEN) throw new Error('Passwort falsch.');
-    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE }));
+    if (ROLLE === 'Admin') ADMINKEY = await adminSchluessel($('pw').value);
+    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY }));
     start();
   } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
   $('anmelden').disabled = false;
@@ -204,7 +236,7 @@ function zeichne() {
 // ---------- Aktionen ----------
 $('eintragen').onclick = async () => {
   const link = $('link').value.trim();
-  if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte einen Link auf ein Fahrzeug von caravan-huettl.de einfügen.</div>'; return; }
+  if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte den Link aus der Fahrzeugbörse einfügen: caravan-huettl.de/verkauf/fahrzeuge → Fahrzeug öffnen → Adresse kopieren (…/verkauf/fahrzeuge/f/12345).</div>'; return; }
   const v = (id) => $(id).value.trim() || '_No response_';
   if (AKT && !confirm(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
   const body = `### Monat\n\n${mName(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Eingetragen von\n\n${ROLLE}`;
@@ -234,14 +266,98 @@ $('b-aendern').onclick = () => {
   $('awert').value = '';
 };
 
+// ---------- Admin ----------
+let ADMINKEY = null, ADMINISSUE = null;
+const hex = (u8) => [...new Uint8Array(u8)].map((x) => x.toString(16).padStart(2, '0')).join('');
+const b64e = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+async function adminSchluessel(pw) {
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode('hdm-admin-v1'), iterations: 600000, hash: 'SHA-256' }, basis, 256));
+}
+async function verschluesseln(text, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  return { salt: b64e(salt), iv: b64e(iv), iter, ct: b64e(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text))) };
+}
+const sha = async (t) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+async function adminIssue() {
+  if (ADMINISSUE) return ADMINISSUE;
+  const l = await gh('/issues?labels=admin&state=open&per_page=5');
+  if (l.length) return (ADMINISSUE = l[0]);
+  try { await gh('/labels', { method: 'POST', body: JSON.stringify({ name: 'admin', color: '111111' }) }); } catch {}
+  return (ADMINISSUE = await gh('/issues', { method: 'POST', body: JSON.stringify({ title: 'Admin (Dashboard)', labels: ['admin'], body: 'Admin-Bereich des Dashboards. Bitte nicht von Hand bearbeiten.' }) }));
+}
+async function adminBefehl(b, text) {
+  const roh = JSON.stringify({ ...b, zeit: Date.now() });
+  const k = await crypto.subtle.importKey('raw', Uint8Array.from(ADMINKEY.match(/../g).map((h) => parseInt(h, 16))), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(roh)));
+  const i = await adminIssue();
+  await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + roh + '\n```\nsig: ' + sig + signatur() }) });
+  $('ameldung').innerHTML = `<div class="warn">⏳ ${text} – wird ausgeführt (ca. 1 Minute) …</div>`;
+  setTimeout(adminLaden, 45000); setTimeout(adminLaden, 90000);
+}
+async function adminLaden() {
+  try {
+    ADMINISSUE = null; const i = await adminIssue();
+    const st = JSON.parse(/```json\s*([\s\S]*?)```/.exec(i.body || '')?.[1] || 'null');
+    const c = await gh(`/issues/${i.number}/comments?per_page=100`), letzte = c.filter((x) => !/^admin-befehl/.test(x.body)).pop();
+    if (letzte && Date.now() - new Date(letzte.created_at) < 600000) $('ameldung').innerHTML = `<div class="${/❌|⚠️/.test(letzte.body) ? 'fehler' : 'ok'}">${letzte.body_html}</div>`;
+    if (!st) { $('astand').innerHTML = '<p class="hint">Noch kein Stand – erscheint nach dem ersten Admin-Befehl.</p>'; return; }
+    const e = st.einstellungen;
+    $('a-mj').value = e.mailJennmade.join(', '); $('a-ea').value = e.erinnerungAn.join(', '); $('a-ec').value = e.erinnerungCc.join(', ');
+    $('astand').innerHTML = (st.notaus ? `<div class="fehler">⛔ Not-Stopp aktiv seit ${new Date(st.notaus.seit).toLocaleString('de-DE')} – auf der Website wird nichts angezeigt.</div>` : '<div class="ok">▶️ Website läuft normal.</div>') +
+      (st.huettlGesperrt ? '<div class="fehler">🔒 HÜTTLrent-Zugang ist gesperrt.</div>' : '<div class="ok">🔓 HÜTTLrent-Zugang ist aktiv.</div>') +
+      (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
+  } catch (err) { $('astand').innerHTML = `<div class="fehler">${err.message}</div>`; }
+}
+const frag = (t) => confirm(t);
+$('a-notaus').onclick = () => frag('Not-Stopp: Der HÜTTL des Monats wird auf der Website ausgeblendet, bis du „Neustart“ klickst. Fortfahren?') && adminBefehl({ aktion: 'notaus' }, 'Not-Stopp');
+$('a-neustart').onclick = () => frag('Den HÜTTL des Monats wieder auf der Website anzeigen?') && adminBefehl({ aktion: 'neustart' }, 'Neustart');
+$('a-mails').onclick = () => adminBefehl({ aktion: 'emails', mailJennmade: $('a-mj').value, erinnerungAn: $('a-ea').value, erinnerungCc: $('a-ec').value }, 'E-Mail-Adressen speichern');
+$('a-sperren').onclick = () => frag('HÜTTLrent-Zugang sperren? Das HÜTTLrent-Passwort funktioniert danach nicht mehr, bis ein neuer Link verschickt wird.') && frag('Wirklich sperren?') && adminBefehl({ aktion: 'sperren' }, 'Zugang sperren');
+$('a-reset').onclick = async () => {
+  const an = $('a-ran').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an)) return ($('ameldung').innerHTML = '<div class="fehler">Bitte eine gültige E-Mail-Adresse eingeben.</div>');
+  if (!frag(`Link zum Passwort-Setzen an ${an} schicken? Das bisherige HÜTTLrent-Passwort gilt danach nicht mehr, sobald das neue gesetzt ist.`)) return;
+  const code = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const link = location.origin + location.pathname + '#reset=' + code;
+  await adminBefehl({ aktion: 'reset', an, id: await sha(code), blob: await verschluesseln(TOKEN, code), link }, 'Link verschicken');
+};
+$('a-key').onclick = async () => { await navigator.clipboard.writeText(ADMINKEY); $('ameldung').innerHTML = '<div class="ok">Schlüssel kopiert. In GitHub als Secret ADMIN_SCHLUESSEL einfügen.</div>'; };
+
+// ---------- Passwort über Link setzen ----------
+async function resetSeite(code) {
+  $('login').hidden = true; $('resetseite').hidden = false;
+  $('r-los').onclick = async () => {
+    const p1 = $('r1').value, p2 = $('r2').value, m = $('rmeldung');
+    if (p1.length < 12) return (m.innerHTML = '<div class="fehler">Mindestens 12 Zeichen.</div>');
+    if (p1 !== p2) return (m.innerHTML = '<div class="fehler">Die Passwörter stimmen nicht überein.</div>');
+    $('r-los').disabled = true; m.innerHTML = '<div class="warn">⏳ Wird gespeichert …</div>';
+    try {
+      const z = await (await fetch('zugang.json', { cache: 'no-store' })).json();
+      if (!z.reset || z.reset.id !== (await sha(code))) throw new Error('Dieser Link ist ungültig oder wurde schon benutzt.');
+      if (new Date(z.reset.ablauf) < new Date()) throw new Error('Dieser Link ist abgelaufen. Bitte beim Admin einen neuen anfordern.');
+      TOKEN = await entschluesseln(z.reset, code); ROLLE = 'HÜTTLrent';
+      const i = await adminIssue();
+      await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-neu', code, eintrag: await verschluesseln(TOKEN, p1) }) + '\n```' }) });
+      history.replaceState(null, '', location.pathname);
+      m.innerHTML = '<div class="ok">✅ Gespeichert. In ca. 2 Minuten kannst du dich mit dem neuen Passwort anmelden.</div><div class="leiste"><button onclick="location.reload()">Zur Anmeldung</button></div>';
+    } catch (e) { m.innerHTML = `<div class="fehler">${e.message}</div>`; $('r-los').disabled = false; }
+  };
+}
+
 function start() {
   $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE;
   MONAT = monateListe()[1];
+  if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
   lade();
   clearInterval(TIMER); TIMER = setInterval(() => lade(true), 30000);
 }
 const gemerkt = sessionStorage.getItem('hdm');
-if (gemerkt) { ({ TOKEN, ROLLE } = JSON.parse(gemerkt)); start(); }
+const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1];
+if (resetCode) resetSeite(resetCode);
+else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY } = JSON.parse(gemerkt)); start(); }
 </script>
 </body>
 </html>
