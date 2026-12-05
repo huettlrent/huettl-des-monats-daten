@@ -100,6 +100,7 @@ button.sek{padding:12px 20px}
 #fristinfo{font-size:15px;color:#4d4d4d}
 @media(max-width:640px){body{font-size:16.5px}main{padding:14px 12px 100px}.k{padding:18px 16px}h2{font-size:21px}.monate button{font-size:15px}}
 #motivator,#motivator *{color:#fff!important}#motivator b[style*='FFC20A']{color:#fff!important;text-decoration:underline}#b-hilfe b{color:#fff}
+.monate button.akt span[title]{background:#fff!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -561,7 +562,7 @@ function zeichneMotivator() {
   $('motivator').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
     <div><div style="font:800 20px system-ui">${gruss} ${esc(ROLLE || '')} 👋</div>${LESEN ? '<div style="display:inline-block;margin-top:6px;background:#FFC20A;color:#111;font:800 12px system-ui;padding:3px 8px;border-radius:4px">👀 NUR ANSICHT</div>' : ''}
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
-    ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a ? a[0] : '#9a9a94'};margin-right:8px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
+    ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#fff'};border:2px solid #fff;margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
   ${LESEN ? '' : `<div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div>`;
 }
