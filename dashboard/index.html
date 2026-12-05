@@ -201,6 +201,8 @@ button.sek{padding:12px 20px}
     <p class="hint">Dein Kollege bekommt eine E-Mail mit einem Link (7 Tage gültig) und legt dort sein <b>eigenes Passwort</b> fest. Änderungen erscheinen dann mit seinem Namen im Protokoll.</p>
     <label for="ein-recht">Rechte</label><select id="ein-recht"><option value="schreiben">Darf eintragen, ändern und freigeben</option><option value="lesen">Nur ansehen (z. B. Geschäftsleitung)</option><option value="test">Nur Testmodus (Test-Zugang)</option></select>
     <div class="zwei"><div><label for="ein-name">Name</label><input id="ein-name" maxlength="40" placeholder="Vorname Nachname"></div><div><label for="ein-mail">E-Mail</label><input id="ein-mail" type="email" placeholder="name@huettlrent.de"></div></div>
+    <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:16px;color:#2A2A2A;font-weight:600;margin-top:14px"><input type="checkbox" id="ein-benach" checked style="width:22px;height:22px"> Bekommt Erinnerungen &amp; Freigabe-Mails</label>
+    <p class="hint" id="ein-zaehler"></p>
     <div class="leiste"><button class="sek" id="b-einladen">Einladung senden</button></div>
     <div id="einmeldung"></div>
     <h3>Einladungen &amp; Zugänge</h3>
@@ -540,10 +542,16 @@ async function adminLaden() {
       (st.aenderungen?.length ? '<h3>Änderungsprotokoll</h3><div class="verlauf" style="max-height:300px"><table style="width:100%;font-size:13px;border-collapse:collapse">' +
         '<tr><th style="text-align:left">Wann</th><th style="text-align:left">Wer</th><th style="text-align:left">Monat</th><th style="text-align:left">Was</th><th style="text-align:left">Alt → Neu</th></tr>' +
         st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
-      '<h3>Zugänge</h3>' + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
+      '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
       ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
     if ($('a-alle-sperren')) $('a-alle-sperren').onclick = () => confirm('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && confirm('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
+    $('astand').querySelectorAll('[data-glocke]').forEach((b) => (b.onclick = async () => {
+      const ein = !b.dataset.ein; let mail = b.dataset.an;
+      if (ein && !mail) { mail = (prompt(`An welche E-Mail-Adresse sollen ${b.dataset.name} Erinnerungen & Freigabe-Mails bekommen?`) || '').trim(); if (!mail) return; }
+      if (!confirm(`${b.dataset.name}: Erinnerungen & Freigabe-Mails ${ein ? 'EINschalten' : 'AUSschalten'}?`)) return;
+      await adminBefehl({ aktion: 'benachrichtigung', rolle: b.dataset.glocke, ein, mail: ein ? mail : undefined }, `Benachrichtigung ${b.dataset.name}`);
+    }));
     $('astand').querySelectorAll('[data-pwlink]').forEach((b) => (b.onclick = async () => {
       const an = prompt(`Link zum Passwort-Setzen für ${b.dataset.name} schicken an (E-Mail):`);
       if (!an || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an.trim())) return;
@@ -738,14 +746,14 @@ $('b-einladen').onclick = async () => {
   const name = $('ein-name').value.trim(), an = $('ein-mail').value.trim(), m = $('einmeldung');
   if (name.length < 2) return (m.innerHTML = '<div class="fehler">Bitte den Namen angeben.</div>');
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an)) return (m.innerHTML = '<div class="fehler">Bitte eine gültige E-Mail-Adresse angeben.</div>');
-  const nurLesen = $('ein-recht').value === 'lesen', nurTest = $('ein-recht').value === 'test';
+  const nurLesen = $('ein-recht').value === 'lesen', nurTest = $('ein-recht').value === 'test', benachrichtigen = !nurLesen && !nurTest && $('ein-benach').checked;
   if (!confirm(`${name} (${an}) einladen${nurLesen ? ' – NUR ANSEHEN' : nurTest ? ' – NUR TESTMODUS' : ''}? Die Person bekommt einen eigenen Zugang mit eigenem Passwort.`)) return;
   $('b-einladen').disabled = true;
   try {
     const code = hex(crypto.getRandomValues(new Uint8Array(32)));
     const link = location.origin + location.pathname + '#einladung=' + code;
     const i = await adminIssue();
-    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'einladung', nurLesen, nurTest, id: await sha(code), blob: await verschluesseln(TOKEN, code), an, name, von: ROLLE, link }) + '\n```' }) });
+    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'einladung', nurLesen, nurTest, benachrichtigen, id: await sha(code), blob: await verschluesseln(TOKEN, code), an, name, von: ROLLE, link }) + '\n```' }) });
     $('ein-name').value = ''; $('ein-mail').value = '';
     m.innerHTML = `<div class="warn">⏳ Einladung an ${esc(name)} wird verschickt … (ca. 1 Minute)</div>`;
     uhrStart(1.5, '__einladung__');
@@ -892,6 +900,7 @@ $('b-kal-monat').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `HUETTL-des-Monats-${MONAT}.ics`; a.click();
 };
 
+$('ein-recht').onchange = () => { const b = $('ein-recht').value === 'schreiben'; $('ein-benach').disabled = !b; if (!b) $('ein-benach').checked = false; else $('ein-benach').checked = true; };
 // ---------- Versand verfolgen & Einladungsliste ----------
 async function adminAntworten(seit) {
   const i = await adminIssue();
@@ -921,8 +930,11 @@ async function einladungslisteLaden() {
     const i = await adminIssue(), st = JSON.parse(/```json\s*([\s\S]*?)```/.exec(i.body || '')?.[1] || 'null');
     if (!st) { $('einliste').innerHTML = '<p class="hint">Noch keine Einladungen.</p>'; return; }
     const offen = (st.einladungenOffen || []).map((e) => `<div class="einzeile">📧 <b>${esc(e.name)}</b> <span class="hint" style="margin:0">(${esc(e.an)})</span> – E-Mail verschickt, <b>wartet auf Passwort</b> · Link gültig bis ${new Date(e.ablauf).toLocaleDateString('de-DE')}${e.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${e.test ? ' · <span class="badge b-ent">Test</span>' : ''}</div>`);
-    const da = (st.zugaenge || []).map((z) => `<div class="einzeile">✅ <b>${esc(z.name)}</b> – Zugang eingerichtet${z.seit ? ' am ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}${z.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' · <span class="badge b-ent">Test</span>' : ''}${z.zweifaktor ? ' · <span class="badge b-frei">🛡️ 2FA</span>' : ''}</div>`);
+    const da = (st.zugaenge || []).map((z) => `<div class="einzeile">✅ <b>${esc(z.name)}</b> – Zugang eingerichtet${z.seit ? ' am ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}${z.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' · <span class="badge b-ent">Test</span>' : ''}${z.zweifaktor ? ' · <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.benachrichtigen ? ' · 🔔' : ''}</div>`);
     $('einliste').innerHTML = [...offen, ...da].join('') || '<p class="hint">Noch keine Einladungen.</p>';
+    const anzahl = (st.zugaenge || []).length + (st.einladungenOffen || []).length, max = st.maxPersonen || 8;
+    $('ein-zaehler').innerHTML = `👥 <b>${anzahl} von ${max}</b> Personen eingeladen bzw. eingerichtet.${anzahl >= max ? ' <b style="color:#c62828">Maximum erreicht – zuerst einen Zugang sperren.</b>' : ''}`;
+    $('b-einladen').disabled = anzahl >= max;
   } catch { $('einliste').innerHTML = '<p class="hint">Liste konnte nicht geladen werden.</p>'; }
 }
 
