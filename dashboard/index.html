@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
 header{background:#1d1f1b;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 header b{color:var(--y)}header small{opacity:.75}
-main{max-width:980px;margin:0 auto;padding:18px}
+main{max-width:980px;margin:0 auto;padding:18px 18px 90px}
 .k{background:#fff;border-radius:8px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:18px}
 h2{margin:0 0 12px;font-size:20px}h3{margin:16px 0 8px;font-size:16px}
 label{display:block;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#555;margin:12px 0 6px}
@@ -134,6 +134,7 @@ button:disabled{opacity:.5;cursor:wait}
     <div id="rmeldung"></div>
   </div>
 </main>
+<div id="uhr" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1d1f1b;color:#fff;padding:12px 16px;font:600 15px system-ui;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.25)"><span style="font-size:22px">⏱</span><div style="flex:1"><div id="uhrtext">Wird verarbeitet …</div><div style="height:6px;background:#444;border-radius:3px;margin-top:6px;overflow:hidden"><div id="uhrbalken" style="height:100%;width:0;background:#FFC20A;transition:width 1s linear"></div></div></div><b id="uhrzeit" style="font-variant-numeric:tabular-nums;color:#FFC20A">0:00</b></div>
 <div id="lade">Wird verarbeitet …</div>
 
 <script>
@@ -175,7 +176,31 @@ async function gh(pfad, opt = {}) {
   return r.status === 204 ? null : r.json();
 }
 const signatur = () => `\n\n<!-- rolle: ${ROLLE} -->`;
-async function kommentieren(text) { await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: text + signatur() }) }); lade(true); }
+async function kommentieren(text) {
+  await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: text + signatur() }) });
+  // Bilder/Video werden nur bei "neu" und "freigeben" neu erzeugt – das dauert länger
+  uhrStart(/^(neu|freigeben)/.test(text) ? 11 : 2, MONAT); lade(true);
+}
+// ---------- Uhr: wie lange dauert die Übertragung? ----------
+function uhrStart(minuten, monat) { sessionStorage.setItem('hdm-uhr', JSON.stringify({ start: Date.now(), minuten, monat })); uhrTick(); }
+function uhrTick() {
+  const u = JSON.parse(sessionStorage.getItem('hdm-uhr') || 'null');
+  if (!u) { $('uhr').hidden = true; return; }
+  const sek = Math.floor((Date.now() - u.start) / 1000), ges = u.minuten * 60;
+  // fertig, sobald nach dem Start eine neue Antwort der Automatik im Monat steht
+  const i = ISSUES.filter((x) => x.title.includes(u.monat)).sort((a, b) => b.number - a.number)[0];
+  const fertig = i && i.kommentare.some((c) => c.user?.type === 'Bot' && new Date(c.created_at) > new Date(u.start + 5000));
+  if (fertig || sek > ges * 3) {
+    sessionStorage.removeItem('hdm-uhr');
+    $('uhrtext').textContent = fertig ? '✅ Fertig – die Vorschau ist aktualisiert.' : 'Dauert ungewöhnlich lange – bitte später neu laden.';
+    $('uhrbalken').style.width = '100%'; setTimeout(() => ($('uhr').hidden = true), 6000); return;
+  }
+  $('uhr').hidden = false; $('uhr').style.display = 'flex';
+  $('uhrzeit').textContent = `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`;
+  $('uhrtext').textContent = sek < ges ? `Wird verarbeitet – dauert ca. ${u.minuten} Min.` : 'Gleich fertig …';
+  $('uhrbalken').style.width = Math.min(97, (sek / ges) * 100) + '%';
+}
+setInterval(uhrTick, 1000);
 
 // ---------- Monate ----------
 let TEST = sessionStorage.getItem('hdm-test') === '1';
@@ -189,7 +214,7 @@ function monateListe() {
 const mName = (m) => istTest(m) ? 'TEST ' + +m.slice(5) : NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 const mFormular = (m) => NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 function statusVon(m) {
-  const i = ISSUES.find((x) => x.title.includes(m));
+  const i = ISSUES.filter((x) => x.title.includes(m)).sort((a, b) => b.number - a.number).find((x) => x.kommentare?.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || ''))) || ISSUES.find((x) => x.title.includes(m));
   if (!i) return ['leer', 'leer'];
   return i.frei ? ['frei', 'freigegeben'] : ['ent', 'Entwurf'];
 }
@@ -232,7 +257,9 @@ async function lade(still) {
 }
 function zeichne() {
   zeichneMonate();
-  AKT = ISSUES.find((x) => x.title.includes(MONAT)) || null;
+  // bei mehreren Einträgen für denselben Monat: den neuesten mit Vorschau nehmen, sonst den neuesten
+  const passend = ISSUES.filter((x) => x.title.includes(MONAT)).sort((a, b) => b.number - a.number);
+  AKT = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || ''))) || passend[0] || null;
   $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
   $('detail').hidden = !AKT;
   if (!AKT) return;
@@ -271,6 +298,7 @@ $('eintragen').onclick = async () => {
   $('eintragen').disabled = true;
   try {
     await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
+    uhrStart(11, MONAT);
     $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 5 Minuten unten unter „Verlauf &amp; Vorschau“.</div>';
     ['link', 'u1', 'u2', 'u3', 'p1', 'p2'].forEach((id) => ($(id).value = ''));
     setTimeout(() => lade(true), 4000);
@@ -404,7 +432,7 @@ function start() {
   MONAT = monateListe()[TEST ? 0 : 1];
   if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
   lade();
-  clearInterval(TIMER); TIMER = setInterval(() => lade(true), 30000);
+  clearInterval(TIMER); TIMER = setInterval(() => lade(true), 20000);
 }
 const gemerkt = sessionStorage.getItem('hdm');
 const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1];
