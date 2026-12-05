@@ -563,7 +563,7 @@ function zeichneMotivator() {
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a ? a[0] : '#9a9a94'};margin-right:8px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
-  ${LESEN ? '' : `<div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}`;
+  ${LESEN ? '' : `<div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div>`;
 }
 // ---------- Verbesserungsvorschläge ----------
 async function vorschlagIssue() {
@@ -610,7 +610,7 @@ $('b-testweg').onclick = () => { localStorage.setItem('hdm-test-gesehen', '1'); 
 
 // ---------- Onboarding-Tour ----------
 const TOUR = [
-  { titel: 'Willkommen beim HÜTTL des Monats! 👋', text: 'Hier wird jeden Monat das Aktionsfahrzeug für die Website und Social Media eingetragen. In 9 kurzen Schritten zeigen wir dir alles. Du kannst die Einführung jederzeit oben über „❓ Einführung“ wieder starten.' },
+  { titel: 'Willkommen beim HÜTTL des Monats! 👋', text: 'Hier wird jeden Monat das Aktionsfahrzeug für die Website und Social Media eingetragen. In ein paar kurzen Schritten zeigen wir dir alles. Du kannst die Einführung jederzeit wieder ansehen: im grünen Kasten über „📖 Einführung nochmal ansehen“ oder oben über „?“.' },
   { el: '#testangebot, label:has(#testmodus)', titel: 'Erst üben: der Testmodus 🧪', text: 'Mit dem Schalter „Testmodus“ kannst du alles gefahrlos ausprobieren. Im Testmodus wird alles orange – und <b>nichts davon erscheint auf der Website</b>. Perfekt zum Üben!' },
   { el: '#motivator', titel: 'Dein Überblick', text: 'Hier siehst du auf einen Blick, welcher Monat als Nächstes dran ist und wie viel Zeit bleibt – plus einen Tipp des Tages.' },
   { el: '#monate', titel: 'Monat wählen & Ampel', text: 'Wähle den Monat aus. Die Ampel zeigt den Stand: <b style="color:#2e9d2e">grün</b> = freigegeben, <b style="color:#f08c00">orange</b> = noch 5 Tage, <b style="color:#d62828">rot</b> = nur noch 2 Tage. Spätestens <b>8 Tage vor Monatsbeginn</b> muss freigegeben sein – danach ist der Monat gesperrt.' },
