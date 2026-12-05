@@ -108,8 +108,26 @@ button.sek{padding:12px 20px}
 #motivator #b-pointe{color:#2A2A2A!important}
 .kal-abo{color:#FF6600}body.nurtest #b-kal-monat,body.nurtest .kal-abo{display:none}
 .mot-raster{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:center}
-.mot-bild{text-align:center}.mot-bild svg,.mot-bild img{margin:0 auto;animation:wackeln 3s ease-in-out infinite;transform-origin:50% 90%}
+.mot-bild{text-align:center}.mot-bild img{margin:0 auto}.mot-bild svg{margin:0 auto;animation:wackeln 3s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wackeln{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg) translateY(-2px)}}
+.hu{transform-origin:50% 92%;cursor:pointer;will-change:transform}
+.hu-schweben{animation:hu-schweben 3.2s ease-in-out infinite}
+.hu-winken{animation:hu-winken 1.6s ease-in-out infinite}
+.hu-huepfen{animation:hu-huepfen 1.1s cubic-bezier(.3,0,.4,1) infinite}
+.hu-wackeln{animation:hu-wackeln 3s ease-in-out infinite}
+.hu-zittern{animation:hu-zittern 2.4s ease-in-out infinite}
+.hu-klingeln{animation:hu-klingeln 1.4s ease-in-out infinite}
+.hu-fahren{animation:hu-fahren 2.2s ease-in-out infinite}
+.hu-sprung{animation:hu-sprung .7s cubic-bezier(.3,0,.4,1) 1!important}
+@keyframes hu-schweben{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes hu-winken{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(3deg)}}
+@keyframes hu-huepfen{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.94)}45%{transform:translateY(-18px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes hu-wackeln{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) translateY(-3px)}}
+@keyframes hu-zittern{0%,70%,100%{transform:translateX(0)}74%{transform:translateX(-3px)}78%{transform:translateX(3px)}82%{transform:translateX(-2px)}86%{transform:translateX(2px)}}
+@keyframes hu-klingeln{0%,100%{transform:rotate(0)}5%,15%,25%,35%{transform:rotate(-5deg)}10%,20%,30%,40%{transform:rotate(5deg)}45%{transform:rotate(0)}}
+@keyframes hu-fahren{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(8px) rotate(1.5deg)}60%{transform:translateX(-6px) rotate(-1deg)}}
+@keyframes hu-sprung{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-30px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg) scale(1.05,.95)}100%{transform:translateY(0) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.hu{animation:none!important}}
 .sprechblase{position:relative;display:inline-block;background:#fff;color:#2A2A2A!important;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;margin-top:6px}
 .sprechblase:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
 @media(max-width:760px){.mot-raster{grid-template-columns:1fr}.mot-bild img{max-width:200px!important}}
@@ -125,7 +143,7 @@ button.sek{padding:12px 20px}
 <main id="login" class="login">
   <div class="k" style="padding-top:0;overflow:hidden">
     <div style="margin:0 -18px 18px;padding:22px 16px;background:linear-gradient(135deg,#1f6f78,#5aa63c);text-align:center"><img src="../logos/huettlrent-weiss.png" alt="HÜTTLrent" style="height:90px;max-width:80%;object-fit:contain"></div>
-    <img src="huetti/winken.webp" alt="Hütti winkt" width="150" style="display:block;width:150px;height:auto;margin:-6px auto 4px">
+    <img src="huetti/winken.webp" alt="Hütti winkt" title="Klick mich!" width="150" class="hu hu-winken" onclick="huettiSprung(this)" style="display:block;width:150px;height:auto;margin:-6px auto 4px">
     <div style="text-align:center;font-weight:700;margin-bottom:2px">Hallo! Schön, dass du da bist.</div>
     <div style="text-align:center;font-size:11px;color:#666;margin-bottom:12px">Illustration mit KI erstellt</div>
     <h2>Anmelden</h2>
@@ -719,14 +737,17 @@ function emojiRegen(zeichen) {
 }
 // Maskottchen „Hütti“ (Bilder in huetti/) – Pose wechselt nach Ampel, besonderen Tagen und Jahreszeit
 const HUETTI_BILDER = {
-  standard: ['winken', 'karte', 'reisen', 'fernglas', 'zelt'], frei: ['jubeln', 'strom'], nikolaus: ['nikolaus'], sonne: ['strand', 'zelt'],
-  party: ['konfetti'], blume: ['waschen', 'winken'], sorge: ['sorge'], wecker: ['wecker'], herbst: ['regen', 'lagerfeuer', 'fernglas'], winter: ['lagerfeuer', 'winken'],
+  standard: ['winken', 'karte', 'reisen', 'fernglas', 'zelt'], frei: ['jubeln', 'strom'], nikolaus: ['lagerfeuer', 'winken'], sonne: ['strand', 'zelt'],
+  party: ['konfetti'], blume: ['waschen', 'winken'], sorge: ['karte'], wecker: ['reisen'], herbst: ['regen', 'lagerfeuer', 'fernglas'], winter: ['lagerfeuer', 'winken'],
 };
 function huetti(pose, spruch) {
   const l = HUETTI_BILDER[pose] || HUETTI_BILDER.standard, n = l[Math.floor(Date.now() / 864e5) % l.length];
-  return `<img src="huetti/${n}.webp" alt="Hütti, das HÜTTL-Maskottchen" width="240" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto">
+  const bew = pose === 'wecker' ? 'klingeln' : pose === 'sorge' ? 'zittern' : { winken: 'winken', jubeln: 'huepfen', konfetti: 'huepfen', strom: 'wackeln', reisen: 'fahren', karte: 'wackeln', waschen: 'winken', regen: 'wackeln' }[n] || 'schweben';
+  return `<img src="huetti/${n}.webp" alt="Hütti, das HÜTTL-Maskottchen" title="Klick mich!" width="240" class="hu hu-${bew}" onclick="huettiSprung(this)" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto">
   <div class="sprechblase">${esc(spruch)}</div><div style="font-size:11px;opacity:.8;margin-top:4px">Illustration mit KI erstellt</div>`;
 }
+// Klick auf Hütti: kleiner Freudensprung, danach wieder die normale Bewegung
+function huettiSprung(el) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k = el.className; el.className = 'hu hu-sprung'; el.addEventListener('animationend', () => { el.className = k; }, { once: true }); }
 const HUETTI_SPRUECHE = ['Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
 const TIPPS = [
   'Vorteile mit Zahlen wirken am stärksten – z. B. „10 Jahre Dichtigkeitsgarantie“.',
