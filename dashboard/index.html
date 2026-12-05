@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:wait}
 </style>
 </head>
 <body>
-<header><div><b>HÜTTL des Monats</b> · Dashboard</div><small id="wer"></small></header>
+<header><div><b>HÜTTL des Monats</b> · Dashboard</div><div style="display:flex;align-items:center;gap:12px"><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
 
 <main id="login" class="login">
   <div class="k">
@@ -361,8 +361,9 @@ async function resetSeite(code) {
   };
 }
 
+$('abmelden').onclick = () => { sessionStorage.removeItem('hdm'); TOKEN = ADMINKEY = null; location.replace(location.pathname); };
 function start() {
-  $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE;
+  $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE; $('abmelden').hidden = false;
   MONAT = monateListe()[1];
   if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
   lade();
