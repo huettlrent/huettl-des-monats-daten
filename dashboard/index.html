@@ -538,17 +538,12 @@ async function lade(still) {
 // ---------- Admin: alle 4 Website-Layouts mit den Daten des gewählten Monats ----------
 let LAY = 'a', LAY_HANDY = false, LAY_SCHLUESSEL = '', LAY_DATEN = null;
 const DATENSEITE = 'https://huettlrent.github.io/huettl-des-monats-daten/';
-async function rohDatei(pfad) {
-  const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + pfad, { cache: 'no-store', headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github.raw' } });
-  return r.ok ? r : null;
-}
-async function layoutDaten(monat) {
-  for (const ord of ['freigegeben', 'entwurf']) {
-    const j = await rohDatei(`data/${ord}/${monat}.json`); if (!j) continue;
-    const e = await j.json(), b = await rohDatei(`data/${ord}/${monat}.webp`) || await rohDatei(`data/entwurf/${monat}.webp`);
-    return { e, ord, bild: b ? URL.createObjectURL(await b.blob()) : '' };
-  }
-  return null;
+let VORSCHAU_URL = null, VORSCHAU_FINAL = false;
+// Daten kommen aus dem Vorschau-Ordner der letzten Verarbeitung (website.json + website.webp)
+async function layoutDaten() {
+  if (!VORSCHAU_URL) return null;
+  const j = await fetch(VORSCHAU_URL + 'website.json', { cache: 'no-store' }); if (!j.ok) return { alt: true };
+  return { e: await j.json(), ord: VORSCHAU_FINAL ? 'freigegeben' : 'entwurf', bild: VORSCHAU_URL + 'website.webp' };
 }
 function layoutFuellen(html, d) {
   const e = d.e, eur = (n) => (n == null ? '' : Number(n).toLocaleString('de-DE') + ' €'), mn = e.monatsname || '';
@@ -600,16 +595,17 @@ function layoutMassstab() {
 addEventListener('resize', () => { if (!$('layouts').hidden) layoutMassstab(); });
 async function layoutsLaden() {
   if (ROLLE !== 'Admin' || !AKT) { $('layouts').hidden = true; return; }
-  const schluessel = MONAT + ':' + AKT.kommentare.length;
+  const schluessel = MONAT + ':' + AKT.kommentare.length + ':' + VORSCHAU_URL;
   if (schluessel === LAY_SCHLUESSEL) return;
   LAY_SCHLUESSEL = schluessel; $('layouts').hidden = false;
   try {
-    const d = await layoutDaten(MONAT);
-    if (MONAT + ':' + AKT.kommentare.length !== schluessel) return;
-    if (LAY_DATEN?.bild) URL.revokeObjectURL(LAY_DATEN.bild);
-    LAY_DATEN = d;
-    $('lay-info').innerHTML = d ? (d.ord === 'entwurf' ? '<div class="warn" style="margin:0 0 8px">Entwurf – noch nicht freigegeben.</div>' : '') : '<div class="hint">Für diesen Monat ist noch kein Fahrzeug fertig verarbeitet – die Layouts erscheinen, sobald die Vorschau da ist.</div>';
-    $('lay-frame').hidden = !d;
+    const d = await layoutDaten();
+    if (MONAT + ':' + AKT.kommentare.length + ':' + VORSCHAU_URL !== schluessel) return;
+    LAY_DATEN = d?.e ? d : null;
+    $('lay-info').innerHTML = d?.e ? (d.ord === 'entwurf' ? '<div class="warn" style="margin:0 0 8px">Entwurf – noch nicht freigegeben.</div>' : '')
+      : d?.alt ? '<div class="hint">Diese Vorschau ist älter als die Layout-Ansicht – nach dem nächsten Eintragen bzw. „Neu einlesen“ erscheinen hier alle 4 Layouts.</div>'
+      : '<div class="hint">Für diesen Monat ist noch kein Fahrzeug fertig verarbeitet – die Layouts erscheinen, sobald die Vorschau da ist.</div>';
+    $('lay-huelle').hidden = !d?.e;
     layoutZeigen();
   } catch { $('lay-info').innerHTML = '<div class="hint">Layouts konnten nicht geladen werden.</div>'; }
 }
@@ -624,8 +620,7 @@ function zeichne() {
   AKT = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || ''))) || passend[0] || null;
   $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
   $('detail').hidden = !AKT;
-  layoutsLaden();
-  if (!AKT) return;
+  if (!AKT) { VORSCHAU_URL = null; layoutsLaden(); return; }
   $('dtitel').textContent = mName(MONAT);
   const kiK = AKT.kommentare.map((c) => c.body || '').filter((t) => /KI-Kennzeichnung (gesetzt|entfernt)/.test(t)).pop();
   const kiArt = kiK && /gesetzt: „KI-generiert: ([^“]+)“/.exec(kiK)?.[1];
@@ -635,6 +630,7 @@ function zeichne() {
   $('b-ueber').hidden = !konflikt;
   const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
   const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
+  VORSCHAU_URL = fin || vor || null; VORSCHAU_FINAL = !!fin; layoutsLaden();
   const gesperrt = /ist gesperrt/.test(texte.join(' ')) && /ist gesperrt/.test(letzte);
   ['b-frei','b-neu','b-zurueck','b-ueber'].forEach((id) => ($(id).disabled = gesperrt));
   $('b-aendern').disabled = gesperrt && !AKT.frei; // Preis/Vorteile: bei freigegebenem Monat auch während der Sperre (geht sofort live)
