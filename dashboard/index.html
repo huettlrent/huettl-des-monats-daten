@@ -236,6 +236,13 @@ button.sek{padding:12px 20px}
     <div id="astand"><p class="hint">Stand wird geladen …</p></div>
     <h3>💡 Eingegangene Verbesserungsvorschläge</h3>
     <div id="vliste"><p class="hint">Wird geladen …</p></div>
+    <h3>🔐 Lese-Zugang für die Geschäftsleitung</h3>
+    <div id="lpstand"></div>
+    <p class="hint">Echte Trennung: „Nur ansehen“-Zugänge bekommen einen Schlüssel, der nur lesen kann, plus einen Postfach-Schlüssel für Passwort &amp; Vorschläge. Anleitung zum Erstellen der Schlüssel siehe Nachricht von Jennmade. Die Schlüssel werden hier im Browser verschlüsselt und nie im Klartext gespeichert.</p>
+    <div class="zwei"><div><label for="lp-lese">Lese-Schlüssel (huettl-des-monats, Issues: nur lesen)</label><input id="lp-lese" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <div><label for="lp-post">Postfach-Schlüssel (huettl-des-monats-postfach, Issues: lesen &amp; schreiben)</label><input id="lp-post" type="password" autocomplete="off" placeholder="github_pat_…"></div></div>
+    <div class="leiste"><button class="sek" id="b-lp">Schlüssel prüfen &amp; speichern</button></div>
+    <div id="lpmeldung"></div>
     <h3>Website</h3>
     <div class="leiste"><button class="rot" id="a-notaus">Not-Stopp: Anzeige sofort ausblenden</button><button class="sek" id="a-neustart">Neustart: wieder anzeigen</button></div>
     <h3>E-Mail-Adressen</h3>
@@ -290,7 +297,10 @@ button.sek{padding:12px 20px}
 <div id="lade">Wird verarbeitet …</div>
 
 <script>
-const REPO = 'huettlrent/huettl-des-monats', LABEL = 'huettl-des-monats';
+const REPO = 'huettlrent/huettl-des-monats', LABEL = 'huettl-des-monats', POSTREPO = 'huettlrent/huettl-des-monats-postfach';
+let KLAR = null, POSTTOKEN = null;
+// Entschlüsselter Inhalt: entweder der Haupt-Schlüssel oder (bei „Nur ansehen“) ein Paket aus Lese- + Postfach-Schlüssel
+function setzeKlar(k) { KLAR = k; if (String(k).trim().startsWith('{')) { const p = JSON.parse(k); TOKEN = p.lese; POSTTOKEN = p.post; } else { TOKEN = k; POSTTOKEN = null; } }
 
 // ---------- Eigene Rückfragen (statt Browser-Fenster, die manche Browser/Apps still unterdrücken) ----------
 function frage(text, feld = false, vorgabe = '') {
@@ -329,15 +339,15 @@ async function anmelden() {
           // Zwei-Faktor: erst Passwort prüfen, dann Fingerabdruck / Face ID / Gerätecode
           if (!eintrag.pruef || (await sha(await beweis(pw, eintrag.salt))) !== eintrag.pruef) continue;
           $('loginfehler').hidden = false; $('loginfehler').className = 'warn'; $('loginfehler').textContent = '🛡️ Bitte jetzt mit Fingerabdruck, Face ID oder Gerätecode bestätigen …';
-          TOKEN = await entschluesseln(eintrag, pw + ':' + (await passkeyPrf(eintrag.zweifaktor)));
+          setzeKlar(await entschluesseln(eintrag, pw + ':' + (await passkeyPrf(eintrag.zweifaktor))));
           $('loginfehler').className = 'fehler';
-        } else TOKEN = await entschluesseln(eintrag, pw);
+        } else setzeKlar(await entschluesseln(eintrag, pw));
         ROLLE = eintrag.name || rolle; LESEN = !!eintrag.lesen; ROLLENKEY = rolle; TESTZUGANG = !!eintrag.test; ZF = !!eintrag.zweifaktor; break;
       } catch (err) { if (eintrag.zweifaktor && /NotAllowed|abgebrochen|unterstützt/i.test(err.name + err.message)) throw new Error('Zwei-Faktor-Bestätigung abgebrochen oder auf diesem Gerät nicht möglich. Bitte das Gerät verwenden, mit dem der Schutz eingerichtet wurde.'); }
     }
     if (!TOKEN) throw new Error('Passwort falsch.');
     if (ROLLE === 'Admin') ADMINKEY = await adminSchluessel($('pw').value);
-    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF }));
+    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN }));
     start();
   } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
   $('anmelden').disabled = false;
@@ -568,6 +578,7 @@ async function adminLaden() {
         st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
       '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
       ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
+      '' + ($('lpstand').innerHTML = st.lesepaket ? '<div class="ok">🔐 Lese-Zugang ist eingerichtet' + (typeof st.lesepaket === 'string' ? ' (seit ' + new Date(st.lesepaket).toLocaleDateString('de-DE') + ')' : '') + '.</div>' : '<div class="warn">Noch nicht eingerichtet – „Nur ansehen“ ist bisher nur in der Oberfläche gesperrt.</div>', '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
     if ($('a-alle-sperren')) $('a-alle-sperren').onclick = async () => await frage('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && await frage('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
     $('astand').querySelectorAll('[data-glocke]').forEach((b) => (b.onclick = async () => {
@@ -598,6 +609,7 @@ $('a-reset').onclick = async () => {
   const link = location.origin + location.pathname + '#reset=' + code;
   await adminBefehl({ aktion: 'reset', an, id: await sha(code), blob: await verschluesseln(TOKEN, code), link }, 'Link verschicken');
 };
+$('b-lp').onclick = lesepaketSpeichern;
 $('a-key').onclick = async () => { await navigator.clipboard.writeText(ADMINKEY); $('ameldung').innerHTML = '<div class="ok">Schlüssel kopiert. In GitHub als Secret ADMIN_SCHLUESSEL einfügen.</div>'; };
 
 document.querySelectorAll('[data-t3]').forEach((b) => (b.onclick = async () => {
@@ -758,8 +770,8 @@ $('b-vorschlag').onclick = async () => {
   if (t.length < 5) return ($('vmeldung').innerHTML = '<div class="fehler">Bitte kurz beschreiben, was besser werden soll.</div>');
   $('b-vorschlag').disabled = true;
   try {
-    const i = await vorschlagIssue();
-    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'vorschlag\n\n' + t + signatur() }) });
+    if (POSTTOKEN) await postfach('vorschlag\n\n' + t + signatur());
+    else { const i = await vorschlagIssue(); await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'vorschlag\n\n' + t + signatur() }) }); }
     $('vtext').value = ''; $('vmeldung').innerHTML = '<div class="ok">✅ Danke! Dein Vorschlag ist angekommen und geht an Jennmade.</div>';
   } catch (e) { $('vmeldung').innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
   $('b-vorschlag').disabled = false;
@@ -777,7 +789,7 @@ $('b-einladen').onclick = async () => {
     const code = hex(crypto.getRandomValues(new Uint8Array(32)));
     const link = location.origin + location.pathname + '#einladung=' + code;
     const i = await adminIssue();
-    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'einladung', nurLesen, nurTest, benachrichtigen, id: await sha(code), blob: await verschluesseln(TOKEN, code), an, name, von: ROLLE, link }) + '\n```' }) });
+    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'einladung', nurLesen, nurTest, benachrichtigen, id: await sha(code), blob: await verschluesseln(nurLesen ? await lesePaketFuerEinladung(m) : TOKEN, code), an, name, von: ROLLE, link }) + '\n```' }) });
     $('ein-name').value = ''; $('ein-mail').value = '';
     m.innerHTML = `<div class="warn">⏳ Einladung an ${esc(name)} wird verschickt … (ca. 1 Minute)</div>`;
     uhrStart(1.5, '__einladung__');
@@ -854,10 +866,9 @@ $('b-pw').onclick = async () => {
     if (e.pruef) { if ((await sha(await beweis(alt, e.salt))) !== e.pruef) throw new Error('Das bisherige Passwort ist falsch.'); }
     else { try { await entschluesseln(e, alt); } catch { throw new Error('Das bisherige Passwort ist falsch.'); } }
     let neuEintrag;
-    if (e.zweifaktor) { const prf = await passkeyPrf(e.zweifaktor); neuEintrag = await verschluesseln(TOKEN, n1 + ':' + prf); neuEintrag.pruef = await sha(await beweis(n1, neuEintrag.salt)); neuEintrag.zweifaktor = e.zweifaktor; }
-    else neuEintrag = await eintragMitPruef(TOKEN, n1);
-    const i = await adminIssue();
-    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(alt, e.salt), eintrag: neuEintrag }) + '\n```' }) });
+    if (e.zweifaktor) { const prf = await passkeyPrf(e.zweifaktor); neuEintrag = await verschluesseln(KLAR, n1 + ':' + prf); neuEintrag.pruef = await sha(await beweis(n1, neuEintrag.salt)); neuEintrag.zweifaktor = e.zweifaktor; }
+    else neuEintrag = await eintragMitPruef(KLAR, n1);
+    await befehlPosten('admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(alt, e.salt), eintrag: neuEintrag }) + '\n```');
     ['pw-alt', 'pw-neu1', 'pw-neu2'].forEach((id) => ($(id).value = ''));
     m.innerHTML = '<div class="ok">✅ Passwort wird geändert – in ca. 2 Minuten gilt das neue Passwort.</div>';
   } catch (err) { m.innerHTML = `<div class="fehler">${esc(err.message)}</div>`; }
@@ -894,14 +905,13 @@ async function zfSpeichern(an) {
       const zf = { credId: b64e(cred.rawId), prfSalt: b64e(crypto.getRandomValues(new Uint8Array(32))) };
       m.innerHTML = '<div class="warn">🛡️ Noch einmal bestätigen …</div>';
       const prf = await passkeyPrf(zf);
-      eintrag = await verschluesseln(TOKEN, pw + ':' + prf); eintrag.pruef = await sha(await beweis(pw, eintrag.salt)); eintrag.zweifaktor = zf;
+      eintrag = await verschluesseln(KLAR, pw + ':' + prf); eintrag.pruef = await sha(await beweis(pw, eintrag.salt)); eintrag.zweifaktor = zf;
     } else {
       if (!await frage('Zwei-Faktor-Schutz wirklich entfernen? Dann reicht wieder das Passwort allein.')) { m.innerHTML = ''; return; }
-      eintrag = await eintragMitPruef(TOKEN, pw);
+      eintrag = await eintragMitPruef(KLAR, pw);
     }
-    const i = await adminIssue();
-    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(pw, e.salt), eintrag }) + '\n```' }) });
-    ZF = an; sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF }));
+    await befehlPosten('admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(pw, e.salt), eintrag }) + '\n```');
+    ZF = an; sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN }));
     $('zf-pw').value = ''; zeigeZf();
     m.innerHTML = an ? '<div class="ok">✅ Eingerichtet – ab der nächsten Anmeldung (in ca. 2 Minuten) brauchst du Passwort + Fingerabdruck/Face ID/Gerätecode.</div>' : '<div class="ok">✅ Entfernt – in ca. 2 Minuten reicht wieder das Passwort.</div>';
   } catch (err) { m.innerHTML = `<div class="fehler">${esc(err.name === 'NotAllowedError' ? 'Abgebrochen oder nicht erlaubt.' : err.message)}</div>`; }
@@ -925,6 +935,11 @@ $('b-kal-monat').onclick = () => {
 };
 
 $('ein-recht').onchange = () => { const b = $('ein-recht').value === 'schreiben'; $('ein-benach').disabled = !b; if (!b) $('ein-benach').checked = false; else $('ein-benach').checked = true; };
+async function lesePaketFuerEinladung(m) {
+  const z = await (await fetch('zugang.json', { cache: 'no-store' })).json();
+  if (!z.lesepaket) { m.innerHTML = '<div class="warn">ℹ️ Lese-Schlüssel noch nicht eingerichtet – diese Einladung nutzt den normalen Schlüssel (nur in der Oberfläche gesperrt).</div>'; return TOKEN; }
+  return entschluesseln(z.lesepaket, TOKEN);
+}
 // ---------- Versand verfolgen & Einladungsliste ----------
 async function adminAntworten(seit) {
   const i = await adminIssue();
@@ -978,6 +993,39 @@ async function vorschlaegeLaden() {
   } catch (e) { $('vliste').innerHTML = `<p class="hint">Vorschläge konnten nicht geladen werden: ${esc(e.message)}</p>`; }
 }
 
+// ---------- Postfach für „Nur ansehen“-Zugänge (deren Schlüssel darf nur dort schreiben) ----------
+async function ghPost(pfad, opt = {}) {
+  const r = await fetch('https://api.github.com/repos/' + POSTREPO + pfad, { ...opt, headers: { Authorization: 'Bearer ' + POSTTOKEN, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+  if (!r.ok) throw new Error('Postfach meldet Fehler ' + r.status + ' – bitte Jennmade Bescheid geben.');
+  return r.status === 204 ? null : r.json();
+}
+async function postfach(body) {
+  let l = await ghPost('/issues?state=open&per_page=5');
+  const i = l[0] || (await ghPost('/issues', { method: 'POST', body: JSON.stringify({ title: 'Postfach', body: 'Weiterleitung für Lese-Zugänge. Bitte nicht bearbeiten.' }) }));
+  await ghPost(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
+}
+async function befehlPosten(body) {
+  if (POSTTOKEN) return postfach(body);
+  const i = await adminIssue();
+  await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
+}
+// ---------- Admin: Lese-Zugang (Lese- + Postfach-Schlüssel) hinterlegen ----------
+async function lesepaketSpeichern() {
+  const lese = $('lp-lese').value.trim(), post = $('lp-post').value.trim(), m = $('lpmeldung');
+  if (!/^(github_pat_|ghp_)/.test(lese) || !/^(github_pat_|ghp_)/.test(post)) return (m.innerHTML = '<div class="fehler">Bitte beide Schlüssel einfügen (beginnen mit github_pat_).</div>');
+  m.innerHTML = '<div class="warn">⏳ Schlüssel werden geprüft …</div>';
+  try {
+    const t1 = await fetch('https://api.github.com/repos/' + REPO + '/issues?per_page=1', { headers: { Authorization: 'Bearer ' + lese } });
+    if (!t1.ok) throw new Error('Der Lese-Schlüssel kann das Haupt-Repository nicht lesen (Fehler ' + t1.status + ').');
+    const t2 = await fetch('https://api.github.com/repos/' + POSTREPO + '/issues?per_page=1', { headers: { Authorization: 'Bearer ' + post } });
+    if (!t2.ok) throw new Error('Der Postfach-Schlüssel kommt nicht ins Postfach-Repository (Fehler ' + t2.status + ').');
+    const blob = await verschluesseln(JSON.stringify({ lese, post }), TOKEN);
+    $('lp-lese').value = ''; $('lp-post').value = '';
+    await adminBefehl({ aktion: 'lesepaket', blob }, 'Lese-Zugang einrichten');
+    m.innerHTML = '<div class="ok">✅ Schlüssel geprüft und verschlüsselt gespeichert. Jetzt Michael und Thomas neu einladen (alte Zugänge vorher sperren).</div>';
+  } catch (e) { m.innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
+}
+
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code, art = 'reset') {
   $('login').hidden = true; $('resetseite').hidden = false;
@@ -996,9 +1044,8 @@ async function resetSeite(code, art = 'reset') {
       const id = await sha(code), quelle = art === 'einladung' ? z.einladungen?.[id] : (z.reset?.id === id ? z.reset : null);
       if (!quelle) throw new Error('Dieser Link ist ungültig oder wurde schon benutzt.');
       if (new Date(quelle.ablauf) < new Date()) throw new Error('Dieser Link ist abgelaufen. Bitte neu einladen lassen bzw. beim Admin einen neuen anfordern.');
-      TOKEN = await entschluesseln(quelle, code); ROLLE = quelle.name || 'HÜTTLrent';
-      const i = await adminIssue();
-      await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-neu', code, eintrag: await eintragMitPruef(TOKEN, p1) }) + '\n```' }) });
+      setzeKlar(await entschluesseln(quelle, code)); ROLLE = quelle.name || 'HÜTTLrent';
+      await befehlPosten('admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-neu', code, eintrag: await eintragMitPruef(KLAR, p1) }) + '\n```');
       history.replaceState(null, '', location.pathname);
       m.innerHTML = '<div class="ok">✅ Gespeichert. In ca. 2 Minuten kannst du dich mit dem neuen Passwort anmelden.</div><div class="leiste"><button onclick="location.reload()">Zur Anmeldung</button></div>';
     } catch (e) { m.innerHTML = `<div class="fehler">${e.message}</div>`; $('r-los').disabled = false; }
@@ -1031,7 +1078,7 @@ const gemerkt = sessionStorage.getItem('hdm');
 const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1], einCode = /^#einladung=([0-9a-f]{64})$/.exec(location.hash)?.[1];
 if (resetCode) resetSeite(resetCode);
 else if (einCode) resetSeite(einCode, 'einladung');
-else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF } = JSON.parse(gemerkt)); start(); }
+else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN } = JSON.parse(gemerkt)); KLAR = KLAR || TOKEN; start(); }
 </script>
 </body>
 </html>
