@@ -1,6 +1,6 @@
 /* HÜTTL des Monats – lädt das aktuelle Modell in den Website-Block.
    Einbindung (einmalig, z. B. im TYPO3-HTML-Element):
-     <div data-hdm-block hidden> … Layout (nach Abstimmung) mit data-hdm="modell|preis|uvp|ersparnis|usp1|usp2|usp3|monat|bis|link|bild" … </div>
+     <div data-hdm-block hidden> … Layout (nach Abstimmung) mit data-hdm="logo|logo-hell|modell|preis|uvp|ersparnis|usp1|usp2|usp3|monat|bis|link|bild" … </div>
      <script src="https://<konto>.github.io/<repo>/hdm.js" defer></script>
    Ist für den Monat nichts freigegeben, bleibt der Block unsichtbar. Keine Cookies, kein Tracking. */
 (function () {
@@ -17,6 +17,12 @@
       b.querySelectorAll('[data-hdm]').forEach(function (el) {
         var k = el.getAttribute('data-hdm');
         if (k === 'bild') { el.src = basis + d.bild; el.alt = d.modell; }
+        else if (k === 'logo' || k === 'logo-hell') {
+          // logo = weiße Fassung für dunkle Flächen, logo-hell = farbige/graue Fassung für helle Flächen
+          if (!d.marke) { el.hidden = true; return; }
+          el.src = basis + 'logos/' + d.marke + (k === 'logo' ? '-weiss' : '-farbe') + '.webp'; el.alt = d.markeName || '';
+          el.onerror = function () { el.hidden = true; };
+        }
         else if (k === 'link') el.href = d.link;
         else if (k in werte) el.textContent = werte[k];
       });
