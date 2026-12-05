@@ -119,6 +119,14 @@ button.sek{padding:12px 20px}
 .hu-klingeln{animation:hu-klingeln 1.4s ease-in-out infinite}
 .hu-fahren{animation:hu-fahren 2.2s ease-in-out infinite}
 .hu-sprung{animation:hu-sprung .7s cubic-bezier(.3,0,.4,1) 1!important}
+@media(prefers-reduced-motion:reduce){.hu.hu-sprung{animation:hu-sprung 1.1s ease-in-out 1!important}}
+.hu-login{position:relative;width:150px;margin:-4px auto 4px}
+.hu-fig{position:relative;width:150px}.hu-fig img{display:block;width:150px;height:auto}
+.hu-lid{position:absolute;width:12.6%;height:14.6%;background:#0a6f68;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;animation:hu-blinzeln 4.2s infinite}
+@keyframes hu-blinzeln{0%,90%,100%{transform:scaleY(0)}93%,95%{transform:scaleY(1.05)}}
+.hu-hi{position:absolute;right:-58px;top:-6px;background:#fff;color:#2A2A2A;font-weight:800;font-size:16px;padding:7px 12px;border-radius:14px;border:2px solid #68B42D;box-shadow:0 2px 8px rgba(0,0,0,.12);animation:hu-hi 4.2s ease-in-out infinite;transform-origin:0 100%;z-index:2}
+.hu-hi:after{content:"";position:absolute;left:4px;bottom:-9px;border:8px solid transparent;border-top-color:#68B42D;border-bottom:0;transform:rotate(25deg)}
+@keyframes hu-hi{0%,100%{transform:scale(1)}8%{transform:scale(1.15) rotate(-4deg)}16%{transform:scale(1)}}
 @keyframes hu-schweben{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes hu-winken{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(3deg)}}
 @keyframes hu-huepfen{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.94)}45%{transform:translateY(-18px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.04,.96)}}
@@ -127,7 +135,7 @@ button.sek{padding:12px 20px}
 @keyframes hu-klingeln{0%,100%{transform:rotate(0)}5%,15%,25%,35%{transform:rotate(-5deg)}10%,20%,30%,40%{transform:rotate(5deg)}45%{transform:rotate(0)}}
 @keyframes hu-fahren{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(8px) rotate(1.5deg)}60%{transform:translateX(-6px) rotate(-1deg)}}
 @keyframes hu-sprung{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-30px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg) scale(1.05,.95)}100%{transform:translateY(0) rotate(0)}}
-@media(prefers-reduced-motion:reduce){.hu{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.hu{animation:hu-schweben 5s ease-in-out infinite!important}}
 .sprechblase{position:relative;display:inline-block;background:#fff;color:#2A2A2A!important;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;margin-top:6px}
 .sprechblase:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
 @media(max-width:760px){.mot-raster{grid-template-columns:1fr}.mot-bild img{max-width:200px!important}}
@@ -143,7 +151,13 @@ button.sek{padding:12px 20px}
 <main id="login" class="login">
   <div class="k" style="padding-top:0;overflow:hidden">
     <div style="margin:0 -18px 18px;padding:22px 16px;background:linear-gradient(135deg,#1f6f78,#5aa63c);text-align:center"><img src="../logos/huettlrent-weiss.png" alt="HÜTTLrent" style="height:90px;max-width:80%;object-fit:contain"></div>
-    <img src="huetti/winken.webp" alt="Hütti winkt" title="Klick mich!" width="150" class="hu hu-winken" onclick="huettiSprung(this)" style="display:block;width:150px;height:auto;margin:-6px auto 4px">
+    <div class="hu-login">
+      <div class="hu-hi">Hi! 👋</div>
+      <div class="hu-fig hu hu-winken" onclick="huettiSprung(this)" title="Klick mich!">
+        <img src="huetti/winken.webp" alt="Hütti winkt und sagt Hi" width="150">
+        <span class="hu-lid" style="left:28.4%;top:31.8%"></span><span class="hu-lid" style="left:46.1%;top:29.9%"></span>
+      </div>
+    </div>
     <div style="text-align:center;font-weight:700;margin-bottom:2px">Hallo! Schön, dass du da bist.</div>
     <div style="text-align:center;font-size:11px;color:#666;margin-bottom:12px">Illustration mit KI erstellt</div>
     <h2>Anmelden</h2>
@@ -747,7 +761,7 @@ function huetti(pose, spruch) {
   <div class="sprechblase">${esc(spruch)}</div><div style="font-size:11px;opacity:.8;margin-top:4px">Illustration mit KI erstellt</div>`;
 }
 // Klick auf Hütti: kleiner Freudensprung, danach wieder die normale Bewegung
-function huettiSprung(el) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k = el.className; el.className = 'hu hu-sprung'; el.addEventListener('animationend', () => { el.className = k; }, { once: true }); }
+function huettiSprung(el) { const k = el.className; el.className = 'hu hu-sprung'; el.addEventListener('animationend', () => { el.className = k; }, { once: true }); }
 const HUETTI_SPRUECHE = ['Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
 const TIPPS = [
   'Vorteile mit Zahlen wirken am stärksten – z. B. „10 Jahre Dichtigkeitsgarantie“.',
