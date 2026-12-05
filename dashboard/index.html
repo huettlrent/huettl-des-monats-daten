@@ -226,11 +226,12 @@ function zeichne() {
   const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
   const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
   const gesperrt = /ist gesperrt/.test(texte.join(' ')) && /ist gesperrt/.test(letzte);
-  ['b-frei','b-neu','b-zurueck','b-aendern','b-ueber'].forEach((id) => ($(id).disabled = gesperrt));
+  ['b-frei','b-neu','b-zurueck','b-ueber'].forEach((id) => ($(id).disabled = gesperrt));
+  $('b-aendern').disabled = gesperrt && !AKT.frei; // Preis/Vorteile: bei freigegebenem Monat auch während der Sperre (geht sofort live)
   const arbeitet = AKT.kommentare.length && /neu eingelesen|wird ersetzt|Bestätigt/.test(letzte);
   $('dstatus').innerHTML =
     (AKT.frei ? '<div class="ok">✅ Freigegeben – geht am 01. automatisch live.</div>' : '<div class="warn">Noch nicht freigegeben.</div>') +
-    (gesperrt ? '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>' : '') +
+    (gesperrt ? (AKT.frei ? '<div class="warn">🔒 Gesperrt – nur Preis und Vorteile können noch geändert werden; das geht sofort live.</div>' : '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>') : '') +
     (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
     (ROLLE === 'Admin' ? '<div class="hint">Admin: Post, Story und Reel <b>ohne Wasserzeichen</b> kommen per E-Mail (bei jeder Vorschau und nach der Freigabe).</div>' : '') +
     (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption (mit Wasserzeichen)</a></div>` : '') +
@@ -270,11 +271,18 @@ $('b-ueber').onclick = async () => {
 $('b-aendern').onclick = () => {
   const was = $('aw').value, wert = $('awert').value.trim();
   if (!wert) return;
+  const name = $('aw').selectedOptions[0].textContent;
+  const text = AKT.frei
+    ? `${name} auf „${wert}“ ändern?\n\nDas geht SOFORT LIVE auf der Website und ersetzt den Wert, der sonst automatisch aus dem Inserat gespiegelt wird. Er wird danach nicht mehr vom Inserat überschrieben.\n\nDie Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`
+    : `${name} auf „${wert}“ ändern?\n\nDein Wert ersetzt den Wert aus dem Inserat. Die Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`;
+  if (!confirm(text)) return;
+  if (AKT.frei && !confirm('Bist du sicher? Die Änderung ist sofort für alle Besucher sichtbar.')) return;
   kommentieren(was.startsWith('vorteil') ? `${was}: ${wert}` : `${was}: ${wert.replace(/[^0-9]/g, '')}`);
   $('awert').value = '';
 };
 
 // ---------- Admin ----------
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let ADMINKEY = null, ADMINISSUE = null;
 const hex = (u8) => [...new Uint8Array(u8)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const b64e = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
@@ -316,6 +324,9 @@ async function adminLaden() {
     $('a-mj').value = e.mailJennmade.join(', '); $('a-ea').value = e.erinnerungAn.join(', '); $('a-ec').value = e.erinnerungCc.join(', ');
     $('astand').innerHTML = (st.notaus ? `<div class="fehler">⛔ Not-Stopp aktiv seit ${new Date(st.notaus.seit).toLocaleString('de-DE')} – auf der Website wird nichts angezeigt.</div>` : '<div class="ok">▶️ Website läuft normal.</div>') +
       (st.huettlGesperrt ? '<div class="fehler">🔒 HÜTTLrent-Zugang ist gesperrt.</div>' : '<div class="ok">🔓 HÜTTLrent-Zugang ist aktiv.</div>') +
+      (st.aenderungen?.length ? '<h3>Änderungsprotokoll</h3><div class="verlauf" style="max-height:300px"><table style="width:100%;font-size:13px;border-collapse:collapse">' +
+        '<tr><th style="text-align:left">Wann</th><th style="text-align:left">Wer</th><th style="text-align:left">Monat</th><th style="text-align:left">Was</th><th style="text-align:left">Alt → Neu</th></tr>' +
+        st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
   } catch (err) { $('astand').innerHTML = `<div class="fehler">${err.message}</div>`; }
 }
