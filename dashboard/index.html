@@ -35,18 +35,53 @@ button:disabled{opacity:.5;cursor:wait}
 .verlauf table{border-collapse:collapse}.verlauf td,.verlauf th{border:1px solid #ddd;padding:4px 8px}
 .login{max-width:420px;margin:12vh auto}
 #lade{position:fixed;right:14px;bottom:14px;background:#111;color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none}
-@media(max-width:640px){.monate button{flex:1 1 calc(50% - 8px);padding:9px 6px;font-size:14px}.monate .badge{margin-left:4px}.zwei{grid-template-columns:1fr}main{padding:12px}.leiste button{flex:1 1 100%}}
+@media(max-width:640px){#wer{display:none}#b-hilfe .lang{display:none}header{padding:10px 12px}header>div:first-child{font-size:15px}#b-hilfe,#abmelden{padding:6px 9px!important;font-size:13px!important}.monate button{flex:1 1 calc(50% - 8px);padding:9px 6px;font-size:14px}.monate .badge{margin-left:4px}.zwei{grid-template-columns:1fr}main{padding:12px}.leiste button{flex:1 1 100%}}
 body.test header{background:repeating-linear-gradient(-45deg,#e07b00 0 18px,#c96d00 18px 36px)}
 body.test header b{color:#111}
 body.test .k{border:3px dashed #e07b00}
 body.test main{background:#fff3e0}
 #testband{display:none;position:sticky;top:0;z-index:40;background:#e07b00;color:#fff;text-align:center;font:900 16px system-ui;letter-spacing:.06em;padding:10px 12px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 body.test #testband{display:block}
+.tour-fokus{position:relative;z-index:99;outline:4px solid #FFC20A;outline-offset:4px;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.55)!important}
+body.lesen .schreib,body.lesen #neu,body.lesen #dknoepfe,body.lesen #einladen,body.lesen #testangebot,body.lesen #admin,body.lesen label:has(#testmodus),body.lesen #uhr{display:none!important}
+body.nurtest label:has(#testmodus),body.nurtest #einladen,body.nurtest #testangebot,body.nurtest #zweifaktor{display:none!important}
+
+/* ===== HÜTTL-Design (Farben/Schrift wie caravan-huettl.de) ===== */
+:root{--g:#68B42D;--petrol:#27987F;--orange:#FF6600;--ink:#2A2A2A;--bg:#F6F5F3;--text:#424242}
+body{font-family:Poppins,"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+input,select,textarea,button{font-family:inherit!important}
+header{background:linear-gradient(110deg,#27987F 0%,#43a473 45%,#68B42D 100%);padding:10px 18px}
+header .marke{display:flex;align-items:center;gap:12px;color:#fff;font-weight:600}
+header .marke img{height:42px;width:auto;display:block}
+header .marke b{color:#fff;font-weight:800;letter-spacing:.01em}
+header small{color:#fff;opacity:.9}
+h2{color:var(--ink);font-weight:700}h3{color:var(--ink)}
+a{color:var(--orange)}a:hover{color:#cc5200}
+.k{border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-top:4px solid var(--g)}
+button{background:var(--g);color:#fff;border-radius:3px;font-weight:700}
+button:hover{background:#5a9e26}
+button.sek{background:#fff;color:var(--ink);border:2px solid var(--ink)}button.sek:hover{background:var(--ink);color:#fff}
+button.rot{background:#ec1010;color:#fff}
+#abmelden,#b-hilfe{border-color:#fff!important;color:#fff!important;background:transparent!important}
+#abmelden:hover,#b-hilfe:hover{background:rgba(255,255,255,.15)!important}
+.monate button{background:#fff;color:var(--ink);border:2px solid #d9d8d3}
+.monate button.akt{background:var(--g);border-color:var(--g);color:#fff}
+.monate button.akt .badge{background:#fff;color:var(--ink)}
+label{color:#6b6b6b}
+.ok{border-left-color:var(--g)}.warn{border-left-color:var(--orange);background:#fff1e6}
+#motivator{background:linear-gradient(110deg,#27987F 0%,#4ea94e 70%,#68B42D 100%)!important;border-top:0}
+#tourkarte{border-top-color:var(--g)!important}#tourschritt{color:#b8e68f!important}
+#tour-weiter{background:var(--g)}
+#uhrbalken{background:var(--g)!important}#uhrzeit{color:#b8e68f!important}
+.tour-fokus{outline-color:var(--g)!important}
+#testangebot{border-top:3px solid #e07b00}
+body.test .k{border-top:4px dashed #e07b00}
+@media(max-width:640px){header .marke img{height:32px}header .marke span{display:none}}
 </style>
 </head>
 <body>
 <div id="testband">🧪 TESTMODUS – hier geht nichts auf die Website · <span style="text-decoration:underline;cursor:pointer" onclick="document.getElementById('testmodus').click()">Testmodus beenden</span></div>
-<header><div><b>HÜTTL des Monats</b> · Dashboard</div><div style="display:flex;align-items:center;gap:12px"><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
+<header><div class="marke"><img src="../logos/huettlrent-weiss.png" alt="HÜTTL Caravaning"><div><b>HÜTTL des Monats</b><span> · Dashboard</span></div></div><div style="display:flex;align-items:center;gap:12px"><button id="b-hilfe" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff"><b>?</b><span class="lang"> Einführung</span></button><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
 
 <main id="login" class="login">
   <div class="k">
@@ -59,6 +94,11 @@ body.test #testband{display:block}
 </main>
 
 <main id="app" hidden>
+  <div class="k" id="testangebot" hidden style="border:3px solid #e07b00;background:#fff3e0;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div style="font-size:40px">🧪</div>
+    <div style="flex:1;min-width:220px"><b style="font-size:18px">Neu hier? Erst gefahrlos üben!</b><br><span style="color:#5a3a00">Im <b>Testmodus</b> kannst du alles ausprobieren – Fahrzeug eintragen, Vorteile ändern, freigeben. <b>Nichts davon erscheint auf der Website.</b></span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="b-teststart">Testmodus starten</button><button class="sek" id="b-testweg">Später</button></div>
+  </div>
   <div class="k" id="motivator" style="background:linear-gradient(135deg,#1d1f1b,#2c3228);color:#fff"></div>
   <div class="k">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Monat wählen</h2>
@@ -94,6 +134,7 @@ body.test #testband{display:block}
       <button class="sek" id="b-zurueck">Freigabe zurückziehen</button>
       <button class="rot" id="b-ueber" hidden>Überschreiben …</button>
     </div>
+    <div class="schreib">
     <h3>Vorteile oder Preis ändern</h3>
     <div class="zwei">
       <div><label>Was ändern?</label><select id="aw"><option value="vorteil 1">Vorteil 1</option><option value="vorteil 2">Vorteil 2</option><option value="vorteil 3">Vorteil 3</option><option value="preis">Angebotspreis</option><option value="uvp">UVP</option></select></div>
@@ -107,8 +148,17 @@ body.test #testband{display:block}
       <div style="display:flex;align-items:flex-end"><button class="sek" id="b-ki">Kennzeichnung übernehmen</button></div>
     </div>
     <p class="hint" id="kistand">Freistellen eines echten Fotos ist keine KI-Erzeugung – dann bleibt „Nein“. Sobald z. B. ein KI-Bild, ein KI-Video oder eine KI-Stimme dazukommt: hier auswählen. Die Kennzeichnung erscheint dann auf Post, Story, Reel, Caption und Website.</p>
+    </div>
     <h3>Verlauf &amp; Vorschau</h3>
     <div class="verlauf" id="verlauf"></div>
+  </div>
+  <div class="k" id="einladen">
+    <h2>👥 Kollegen einladen</h2>
+    <p class="hint">Dein Kollege bekommt eine E-Mail mit einem Link (7 Tage gültig) und legt dort sein <b>eigenes Passwort</b> fest. Änderungen erscheinen dann mit seinem Namen im Protokoll.</p>
+    <label for="ein-recht">Rechte</label><select id="ein-recht"><option value="schreiben">Darf eintragen, ändern und freigeben</option><option value="lesen">Nur ansehen (z. B. Geschäftsleitung)</option><option value="test">Nur Testmodus (Test-Zugang)</option></select>
+    <div class="zwei"><div><label for="ein-name">Name</label><input id="ein-name" maxlength="40" placeholder="Vorname Nachname"></div><div><label for="ein-mail">E-Mail</label><input id="ein-mail" type="email" placeholder="name@huettlrent.de"></div></div>
+    <div class="leiste"><button class="sek" id="b-einladen">Einladung senden</button></div>
+    <div id="einmeldung"></div>
   </div>
   <div class="k" id="vorschlag">
     <h2>💡 Verbesserungsvorschlag</h2>
@@ -116,6 +166,22 @@ body.test #testband{display:block}
     <textarea id="vtext" rows="4" maxlength="2000" placeholder="Meine Idee …"></textarea>
     <div class="leiste"><button class="sek" id="b-vorschlag">Vorschlag senden</button></div>
     <div id="vmeldung"></div>
+  </div>
+  <div class="k" id="zweifaktor">
+    <h2>🛡️ Zwei-Faktor-Schutz <span class="badge b-frei">empfohlen</span></h2>
+    <div id="zfstand"></div>
+    <p class="hint">Anmeldung dann mit <b>Passwort + Fingerabdruck, Face ID oder Gerätecode</b> (Passkey). Selbst wer dein Passwort kennt, kommt ohne dein Gerät nicht hinein. Funktioniert mit aktuellem Chrome, Edge und Safari (iPhone ab iOS 18). Wichtig: Danach nur noch auf diesem Gerät bzw. über deinen Passwort-Manager mit synchronisierten Passkeys anmelden.</p>
+    <label for="zf-pw">Dein Passwort zur Bestätigung</label><input id="zf-pw" type="password" autocomplete="current-password">
+    <div class="leiste"><button id="b-zf-an">Zwei-Faktor einrichten</button><button class="sek" id="b-zf-aus">Zwei-Faktor entfernen</button></div>
+    <div id="zfmeldung"></div>
+  </div>
+  <div class="k" id="meinpw">
+    <h2>🔑 Mein Passwort ändern</h2>
+    <div class="zwei"><div><label for="pw-alt">Bisheriges Passwort</label><input id="pw-alt" type="password" autocomplete="current-password"></div><div></div>
+      <div><label for="pw-neu1">Neues Passwort (mind. 12 Zeichen)</label><input id="pw-neu1" type="password" autocomplete="new-password"></div>
+      <div><label for="pw-neu2">Neues Passwort wiederholen</label><input id="pw-neu2" type="password" autocomplete="new-password"></div></div>
+    <div class="leiste"><button class="sek" id="b-pw">Passwort ändern</button></div>
+    <div id="pwmeldung"></div>
   </div>
   <div class="k" id="admin" hidden>
     <h2>Admin</h2>
@@ -155,13 +221,21 @@ body.test #testband{display:block}
     <div id="rmeldung"></div>
   </div>
 </main>
+<div id="tour" hidden style="position:fixed;inset:0;z-index:100;pointer-events:none">
+  <div id="tourkarte" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#1d1f1b;color:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:auto;border-top:5px solid #FFC20A">
+    <div id="tourschritt" style="font:700 12px system-ui;color:#FFC20A;letter-spacing:.1em"></div>
+    <div id="tourtitel" style="font:800 20px system-ui;margin:6px 0"></div>
+    <div id="tourtext" style="font:15px/1.5 system-ui;color:#e4e4dc"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button id="tour-zurueck" class="sek" style="background:transparent;color:#fff;border-color:#888">Zurück</button><button id="tour-weiter">Weiter</button><button id="tour-ende" class="sek" style="background:transparent;color:#bbb;border:0;margin-left:auto">Überspringen</button></div>
+  </div>
+</div>
 <div id="uhr" style="position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1d1f1b;color:#fff;padding:12px 16px;font:600 15px system-ui;display:none;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.25)"><span style="font-size:22px">⏱</span><div style="flex:1"><div id="uhrtext">Wird verarbeitet …</div><div style="height:6px;background:#444;border-radius:3px;margin-top:6px;overflow:hidden"><div id="uhrbalken" style="height:100%;width:0;background:#FFC20A;transition:width 1s linear"></div></div></div><b id="uhrzeit" style="font-variant-numeric:tabular-nums;color:#FFC20A">0:00</b></div>
 <div id="lade">Wird verarbeitet …</div>
 
 <script>
 const REPO = 'huettlrent/huettl-des-monats', LABEL = 'huettl-des-monats';
 const NAMEN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-let TOKEN = null, ROLLE = null, MONAT = null, ISSUES = [], AKT = null, TIMER = null;
+let TESTZUGANG = false, ZF = false, ROLLENKEY = null, LESEN = false, TOKEN = null, ROLLE = null, MONAT = null, ISSUES = [], AKT = null, TIMER = null;
 const $ = (id) => document.getElementById(id);
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
@@ -176,12 +250,22 @@ async function anmelden() {
   $('loginfehler').hidden = true; $('anmelden').disabled = true;
   try {
     const z = await (await fetch('zugang.json', { cache: 'no-store' })).json();
+    const pw = $('pw').value;
     for (const [rolle, eintrag] of Object.entries(z.rollen)) {
-      try { TOKEN = await entschluesseln(eintrag, $('pw').value); ROLLE = eintrag.name || rolle; break; } catch {}
+      try {
+        if (eintrag.zweifaktor) {
+          // Zwei-Faktor: erst Passwort prüfen, dann Fingerabdruck / Face ID / Gerätecode
+          if (!eintrag.pruef || (await sha(await beweis(pw, eintrag.salt))) !== eintrag.pruef) continue;
+          $('loginfehler').hidden = false; $('loginfehler').className = 'warn'; $('loginfehler').textContent = '🛡️ Bitte jetzt mit Fingerabdruck, Face ID oder Gerätecode bestätigen …';
+          TOKEN = await entschluesseln(eintrag, pw + ':' + (await passkeyPrf(eintrag.zweifaktor)));
+          $('loginfehler').className = 'fehler';
+        } else TOKEN = await entschluesseln(eintrag, pw);
+        ROLLE = eintrag.name || rolle; LESEN = !!eintrag.lesen; ROLLENKEY = rolle; TESTZUGANG = !!eintrag.test; ZF = !!eintrag.zweifaktor; break;
+      } catch (err) { if (eintrag.zweifaktor && /NotAllowed|abgebrochen|unterstützt/i.test(err.name + err.message)) throw new Error('Zwei-Faktor-Bestätigung abgebrochen oder auf diesem Gerät nicht möglich. Bitte das Gerät verwenden, mit dem der Schutz eingerichtet wurde.'); }
     }
     if (!TOKEN) throw new Error('Passwort falsch.');
     if (ROLLE === 'Admin') ADMINKEY = await adminSchluessel($('pw').value);
-    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY }));
+    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF }));
     start();
   } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
   $('anmelden').disabled = false;
@@ -401,7 +485,11 @@ async function adminLaden() {
       (st.aenderungen?.length ? '<h3>Änderungsprotokoll</h3><div class="verlauf" style="max-height:300px"><table style="width:100%;font-size:13px;border-collapse:collapse">' +
         '<tr><th style="text-align:left">Wann</th><th style="text-align:left">Wer</th><th style="text-align:left">Monat</th><th style="text-align:left">Was</th><th style="text-align:left">Alt → Neu</th></tr>' +
         st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
+      '<h3>Zugänge</h3>' + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}</span><button class="rot" style="padding:7px 12px;font-size:14px" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
+      ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
+    if ($('a-alle-sperren')) $('a-alle-sperren').onclick = () => confirm('ALLE Zugänge sperren (außer Admin)? Niemand außer dir kann sich danach noch anmelden. Offene Einladungen werden ungültig.') && confirm('Wirklich ALLE sperren?') && adminBefehl({ aktion: 'alle-sperren' }, 'Alle Zugänge sperren');
+    $('astand').querySelectorAll('[data-sperre]').forEach((b) => (b.onclick = () => confirm(`Zugang „${b.dataset.name}“ sperren? Das Passwort funktioniert danach nicht mehr.`) && confirm('Wirklich sperren?') && adminBefehl({ aktion: 'sperren', rolle: b.dataset.sperre }, 'Zugang sperren')));
   } catch (err) { $('astand').innerHTML = `<div class="fehler">${err.message}</div>`; }
 }
 const frag = (t) => confirm(t);
@@ -448,11 +536,11 @@ function zeichneMotivator() {
   const a = offen ? ampel(offen) : null;
   const tipp = TIPPS[Math.floor(Date.now() / 864e5) % TIPPS.length];
   $('motivator').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
-    <div><div style="font:800 20px system-ui">${gruss}${ROLLE ? ', ' + esc(ROLLE) : ''} 👋</div>
-      <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben – stark!` : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
+    <div><div style="font:800 20px system-ui">${gruss} ${esc(ROLLE || '')} 👋</div>${LESEN ? '<div style="display:inline-block;margin-top:6px;background:#FFC20A;color:#111;font:800 12px system-ui;padding:3px 8px;border-radius:4px">👀 NUR ANSICHT</div>' : ''}
+      <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a ? a[0] : '#9a9a94'};margin-right:8px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
-  <div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`;
+  ${LESEN ? '' : `<div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}`;
 }
 // ---------- Verbesserungsvorschläge ----------
 async function vorschlagIssue() {
@@ -473,9 +561,156 @@ $('b-vorschlag').onclick = async () => {
   $('b-vorschlag').disabled = false;
 };
 
+// ---------- Kollegen einladen ----------
+$('b-einladen').onclick = async () => {
+  const name = $('ein-name').value.trim(), an = $('ein-mail').value.trim(), m = $('einmeldung');
+  if (name.length < 2) return (m.innerHTML = '<div class="fehler">Bitte den Namen angeben.</div>');
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an)) return (m.innerHTML = '<div class="fehler">Bitte eine gültige E-Mail-Adresse angeben.</div>');
+  const nurLesen = $('ein-recht').value === 'lesen', nurTest = $('ein-recht').value === 'test';
+  if (!confirm(`${name} (${an}) einladen${nurLesen ? ' – NUR ANSEHEN' : nurTest ? ' – NUR TESTMODUS' : ''}? Die Person bekommt einen eigenen Zugang mit eigenem Passwort.`)) return;
+  $('b-einladen').disabled = true;
+  try {
+    const code = hex(crypto.getRandomValues(new Uint8Array(32)));
+    const link = location.origin + location.pathname + '#einladung=' + code;
+    const i = await adminIssue();
+    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'einladung', nurLesen, nurTest, id: await sha(code), blob: await verschluesseln(TOKEN, code), an, name, von: ROLLE, link }) + '\n```' }) });
+    $('ein-name').value = ''; $('ein-mail').value = '';
+    m.innerHTML = `<div class="ok">✅ Einladung an ${esc(name)} wird verschickt (ca. 1 Minute).</div>`;
+  } catch (e) { m.innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
+  $('b-einladen').disabled = false;
+};
+
+// ---------- Testmodus-Angebot ----------
+function zeigeTestangebot() { $('testangebot').hidden = LESEN || TEST || localStorage.getItem('hdm-test-gesehen') === '1'; $('testangebot').style.display = $('testangebot').hidden ? 'none' : 'flex'; }
+$('b-teststart').onclick = () => { localStorage.setItem('hdm-test-gesehen', '1'); if (!TEST) $('testmodus').click(); zeigeTestangebot(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('b-testweg').onclick = () => { localStorage.setItem('hdm-test-gesehen', '1'); zeigeTestangebot(); };
+
+// ---------- Onboarding-Tour ----------
+const TOUR = [
+  { titel: 'Willkommen beim HÜTTL des Monats! 👋', text: 'Hier wird jeden Monat das Aktionsfahrzeug für die Website und Social Media eingetragen. In 9 kurzen Schritten zeigen wir dir alles. Du kannst die Einführung jederzeit oben über „❓ Einführung“ wieder starten.' },
+  { el: '#testangebot, label:has(#testmodus)', titel: 'Erst üben: der Testmodus 🧪', text: 'Mit dem Schalter „Testmodus“ kannst du alles gefahrlos ausprobieren. Im Testmodus wird alles orange – und <b>nichts davon erscheint auf der Website</b>. Perfekt zum Üben!' },
+  { el: '#motivator', titel: 'Dein Überblick', text: 'Hier siehst du auf einen Blick, welcher Monat als Nächstes dran ist und wie viel Zeit bleibt – plus einen Tipp des Tages.' },
+  { el: '#monate', titel: 'Monat wählen & Ampel', text: 'Wähle den Monat aus. Die Ampel zeigt den Stand: <b style="color:#2e9d2e">grün</b> = freigegeben, <b style="color:#f08c00">orange</b> = noch 5 Tage, <b style="color:#d62828">rot</b> = nur noch 2 Tage. Spätestens <b>8 Tage vor Monatsbeginn</b> muss freigegeben sein – danach ist der Monat gesperrt.' },
+  { el: '#neu', titel: 'Fahrzeug eintragen', text: 'Den Link aus der Fahrzeugbörse auf caravan-huettl.de einfügen (Fahrzeug öffnen → Adresse oben kopieren) und auf „Eintragen“ klicken. Bild, Preis, Logo, Post, Story, Reel und Caption entstehen automatisch.<br><br>💡 Die 3 Vorteile direkt ins Inserat schreiben: <code>Vorteil 1: …</code>, <code>Vorteil 2: …</code>, <code>Vorteil 3: …</code>' },
+  { titel: 'Die Uhr ⏱', text: 'Nach dem Eintragen erscheint unten eine Uhr. Die Verarbeitung dauert ca. <b>11 Minuten</b> – du kannst das Fenster solange schließen. Danach erscheint die Vorschau mit Post und Story.' },
+  { el: '#detail', titel: 'Prüfen, ändern, freigeben', text: 'Hier siehst du die Vorschau, kannst Vorteile oder Preise ändern und am Ende auf <b>„Freigeben“</b> klicken. Dann geht der HÜTTL des Monats am 01. um 00:01 Uhr automatisch live. Preis und Vorteile werden stündlich aus dem Inserat aktualisiert.' },
+  { el: '#einladen', titel: 'Kollegen einladen 👥', text: 'Lade Kollegen ein – jeder bekommt einen eigenen Zugang mit eigenem Passwort.' },
+  { el: '#vorschlag', titel: 'Deine Ideen 💡', text: 'Was könnte besser sein? Schreib es hier rein – jede Idee kommt direkt bei Jennmade an.' },
+  { el: '#zweifaktor', titel: 'Sicherheit 🛡️ (empfohlen)', text: 'Richte den Zwei-Faktor-Schutz ein: Anmeldung mit Passwort + Fingerabdruck, Face ID oder Gerätecode. Dein Passwort kannst du darunter jederzeit selbst ändern.' },
+  { titel: 'Fertig! 🎉', text: 'Am besten probierst du jetzt einmal alles im <b>Testmodus</b> aus.', ende: true },
+];
+const TOUR_LESEN = [
+  { titel: 'Willkommen! 👋', text: 'Das ist die Ansicht für den HÜTTL des Monats. Du kannst alles ansehen – Vorschau, Status, Ampel und Änderungen. Bearbeiten ist für diesen Zugang ausgeschaltet.' },
+  { el: '#motivator', titel: 'Der Überblick', text: 'Hier siehst du, welcher Monat als Nächstes dran ist und wie viel Zeit bleibt.' },
+  { el: '#monate', titel: 'Monate & Ampel', text: 'Monat anklicken für Details. <b style="color:#2e9d2e">Grün</b> = freigegeben, <b style="color:#f08c00">orange</b> = noch 5 Tage, <b style="color:#d62828">rot</b> = nur noch 2 Tage.' },
+  { el: '#detail', titel: 'Vorschau & Verlauf', text: 'Hier siehst du Post und Story, den Link zur kompletten Vorschau (mit Reel) und wer wann was geändert hat.' },
+  { el: '#vorschlag', titel: 'Ideen? 💡', text: 'Verbesserungsvorschläge kannst du hier jederzeit senden.' },
+  { titel: 'Fertig! 🎉', text: 'Viel Spaß mit dem HÜTTL des Monats.', ende: true },
+];
+const tourListe = () => (LESEN ? TOUR_LESEN : TOUR);
+let TS = 0;
+function tourZeige() {
+  document.querySelectorAll('.tour-fokus').forEach((x) => x.classList.remove('tour-fokus'));
+  const T = tourListe(), s = T[TS]; $('tour').hidden = false;
+  $('tourschritt').textContent = `SCHRITT ${TS + 1} VON ${T.length}`; $('tourtitel').innerHTML = s.titel; $('tourtext').innerHTML = s.text;
+  $('tour-zurueck').style.visibility = TS ? 'visible' : 'hidden';
+  $('tour-weiter').textContent = s.ende ? (TEST || LESEN ? 'Los geht’s' : '🧪 Testmodus starten') : 'Weiter';
+  $('tour-ende').style.display = s.ende ? 'none' : '';
+  const el = s.el && [...document.querySelectorAll(s.el)].find((x) => x.offsetParent !== null && !x.hidden);
+  if (el) {
+    el.classList.add('tour-fokus');
+    // Bereich oberhalb der Erklär-Karte zeigen (auf dem Handy ist die Karte höher)
+    const frei = window.innerHeight - $('tourkarte').offsetHeight - 40, r = el.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + r.top - Math.max(70, (frei - Math.min(r.height, frei)) / 2));
+  }
+}
+function tourEnde() { $('tour').hidden = true; document.querySelectorAll('.tour-fokus').forEach((x) => x.classList.remove('tour-fokus')); localStorage.setItem('hdm-tour-v1-' + ROLLE, '1'); }
+$('tour-weiter').onclick = () => { if (tourListe()[TS].ende) { tourEnde(); if (!TEST && !LESEN) $('b-teststart').click(); return; } TS++; tourZeige(); };
+$('tour-zurueck').onclick = () => { if (TS) { TS--; tourZeige(); } };
+$('tour-ende').onclick = tourEnde;
+$('b-hilfe').onclick = () => { TS = 0; tourZeige(); };
+
+// ---------- Eigenes Passwort ändern ----------
+async function beweis(pw, saltB64) {
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw + '|pruef'), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64(saltB64), iterations: 600000, hash: 'SHA-256' }, basis, 256));
+}
+async function eintragMitPruef(token, pw) { const e = await verschluesseln(token, pw); e.pruef = await sha(await beweis(pw, e.salt)); return e; }
+$('b-pw').onclick = async () => {
+  const alt = $('pw-alt').value, n1 = $('pw-neu1').value, n2 = $('pw-neu2').value, m = $('pwmeldung');
+  if (n1.length < 12) return (m.innerHTML = '<div class="fehler">Das neue Passwort braucht mindestens 12 Zeichen.</div>');
+  if (n1 !== n2) return (m.innerHTML = '<div class="fehler">Die neuen Passwörter stimmen nicht überein.</div>');
+  if (n1 === alt) return (m.innerHTML = '<div class="fehler">Das neue Passwort muss sich vom bisherigen unterscheiden.</div>');
+  $('b-pw').disabled = true; m.innerHTML = '<div class="warn">⏳ Wird geprüft …</div>';
+  try {
+    const z = await (await fetch('zugang.json', { cache: 'no-store' })).json(), e = z.rollen?.[ROLLENKEY];
+    if (!e) throw new Error('Bitte einmal ab- und wieder anmelden, dann erneut versuchen.');
+    if (e.pruef) { if ((await sha(await beweis(alt, e.salt))) !== e.pruef) throw new Error('Das bisherige Passwort ist falsch.'); }
+    else { try { await entschluesseln(e, alt); } catch { throw new Error('Das bisherige Passwort ist falsch.'); } }
+    let neuEintrag;
+    if (e.zweifaktor) { const prf = await passkeyPrf(e.zweifaktor); neuEintrag = await verschluesseln(TOKEN, n1 + ':' + prf); neuEintrag.pruef = await sha(await beweis(n1, neuEintrag.salt)); neuEintrag.zweifaktor = e.zweifaktor; }
+    else neuEintrag = await eintragMitPruef(TOKEN, n1);
+    const i = await adminIssue();
+    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(alt, e.salt), eintrag: neuEintrag }) + '\n```' }) });
+    ['pw-alt', 'pw-neu1', 'pw-neu2'].forEach((id) => ($(id).value = ''));
+    m.innerHTML = '<div class="ok">✅ Passwort wird geändert – in ca. 2 Minuten gilt das neue Passwort.</div>';
+  } catch (err) { m.innerHTML = `<div class="fehler">${esc(err.message)}</div>`; }
+  $('b-pw').disabled = false;
+};
+
+// ---------- Zwei-Faktor (Passkey mit PRF) ----------
+async function passkeyPrf(zf) {
+  if (!window.PublicKeyCredential) throw new Error('Dieses Gerät unterstützt keine Passkeys.');
+  const r = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id: b64(zf.credId) }], userVerification: 'required', timeout: 120000, extensions: { prf: { eval: { first: b64(zf.prfSalt) } } } } });
+  const out = r.getClientExtensionResults().prf?.results?.first;
+  if (!out) throw new Error('Dieses Gerät unterstützt den Zwei-Faktor-Schutz (Passkey mit PRF) nicht.');
+  return hex(out);
+}
+function zeigeZf() {
+  $('zfstand').innerHTML = ZF ? '<div class="ok">🛡️ <b>Aktiv.</b> Dein Zugang ist mit Zwei-Faktor geschützt.</div>' : '<div class="warn">⚠️ <b>Noch nicht aktiv.</b> Wir empfehlen, den Zwei-Faktor-Schutz einzurichten – dauert 1 Minute.</div>';
+  $('b-zf-an').hidden = ZF; $('b-zf-aus').hidden = !ZF;
+}
+async function zfSpeichern(an) {
+  const pw = $('zf-pw').value, m = $('zfmeldung');
+  if (!pw) return (m.innerHTML = '<div class="fehler">Bitte zuerst dein Passwort eingeben.</div>');
+  m.innerHTML = '<div class="warn">⏳ Bitte warten …</div>';
+  try {
+    const z = await (await fetch('zugang.json', { cache: 'no-store' })).json(), e = z.rollen?.[ROLLENKEY];
+    if (!e) throw new Error('Bitte einmal ab- und wieder anmelden, dann erneut versuchen.');
+    if (e.pruef) { if ((await sha(await beweis(pw, e.salt))) !== e.pruef) throw new Error('Passwort ist falsch.'); }
+    else { try { await entschluesseln(e, pw); } catch { throw new Error('Passwort ist falsch.'); } }
+    let eintrag;
+    if (an) {
+      if (!window.PublicKeyCredential) throw new Error('Dieses Gerät/dieser Browser unterstützt keine Passkeys.');
+      m.innerHTML = '<div class="warn">🛡️ Bitte jetzt mit Fingerabdruck, Face ID oder Gerätecode bestätigen …</div>';
+      const cred = await navigator.credentials.create({ publicKey: { rp: { name: 'HÜTTL des Monats' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: ROLLE, displayName: ROLLE + ' (HÜTTL des Monats)' }, challenge: crypto.getRandomValues(new Uint8Array(32)), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' }, timeout: 120000, extensions: { prf: {} } } });
+      if (cred.getClientExtensionResults().prf?.enabled === false) throw new Error('Dieses Gerät unterstützt den Zwei-Faktor-Schutz (Passkey mit PRF) leider nicht. Bitte aktuelles Chrome/Safari verwenden.');
+      const zf = { credId: b64e(cred.rawId), prfSalt: b64e(crypto.getRandomValues(new Uint8Array(32))) };
+      m.innerHTML = '<div class="warn">🛡️ Noch einmal bestätigen …</div>';
+      const prf = await passkeyPrf(zf);
+      eintrag = await verschluesseln(TOKEN, pw + ':' + prf); eintrag.pruef = await sha(await beweis(pw, eintrag.salt)); eintrag.zweifaktor = zf;
+    } else {
+      if (!confirm('Zwei-Faktor-Schutz wirklich entfernen? Dann reicht wieder das Passwort allein.')) { m.innerHTML = ''; return; }
+      eintrag = await eintragMitPruef(TOKEN, pw);
+    }
+    const i = await adminIssue();
+    await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(pw, e.salt), eintrag }) + '\n```' }) });
+    ZF = an; sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF }));
+    $('zf-pw').value = ''; zeigeZf();
+    m.innerHTML = an ? '<div class="ok">✅ Eingerichtet – ab der nächsten Anmeldung (in ca. 2 Minuten) brauchst du Passwort + Fingerabdruck/Face ID/Gerätecode.</div>' : '<div class="ok">✅ Entfernt – in ca. 2 Minuten reicht wieder das Passwort.</div>';
+  } catch (err) { m.innerHTML = `<div class="fehler">${esc(err.name === 'NotAllowedError' ? 'Abgebrochen oder nicht erlaubt.' : err.message)}</div>`; }
+}
+$('b-zf-an').onclick = () => zfSpeichern(true);
+$('b-zf-aus').onclick = () => zfSpeichern(false);
+
 // ---------- Passwort über Link setzen ----------
-async function resetSeite(code) {
+async function resetSeite(code, art = 'reset') {
   $('login').hidden = true; $('resetseite').hidden = false;
+  if (art === 'einladung') {
+    try { const z = await (await fetch('zugang.json', { cache: 'no-store' })).json(); const e = z.einladungen?.[await sha(code)];
+      if (e) $('resetseite').querySelector('h2').innerHTML = `Willkommen, ${esc(e.name)}! 👋<br><small style="font-weight:400;font-size:15px;color:#555">${esc(e.von || 'Ein Kollege')} hat dich eingeladen. Lege jetzt dein eigenes Passwort fest.</small>`;
+    } catch {}
+  }
   $('r-los').onclick = async () => {
     const p1 = $('r1').value, p2 = $('r2').value, m = $('rmeldung');
     if (p1.length < 12) return (m.innerHTML = '<div class="fehler">Mindestens 12 Zeichen.</div>');
@@ -483,11 +718,12 @@ async function resetSeite(code) {
     $('r-los').disabled = true; m.innerHTML = '<div class="warn">⏳ Wird gespeichert …</div>';
     try {
       const z = await (await fetch('zugang.json', { cache: 'no-store' })).json();
-      if (!z.reset || z.reset.id !== (await sha(code))) throw new Error('Dieser Link ist ungültig oder wurde schon benutzt.');
-      if (new Date(z.reset.ablauf) < new Date()) throw new Error('Dieser Link ist abgelaufen. Bitte beim Admin einen neuen anfordern.');
-      TOKEN = await entschluesseln(z.reset, code); ROLLE = 'HÜTTLrent';
+      const id = await sha(code), quelle = art === 'einladung' ? z.einladungen?.[id] : (z.reset?.id === id ? z.reset : null);
+      if (!quelle) throw new Error('Dieser Link ist ungültig oder wurde schon benutzt.');
+      if (new Date(quelle.ablauf) < new Date()) throw new Error('Dieser Link ist abgelaufen. Bitte neu einladen lassen bzw. beim Admin einen neuen anfordern.');
+      TOKEN = await entschluesseln(quelle, code); ROLLE = quelle.name || 'HÜTTLrent';
       const i = await adminIssue();
-      await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-neu', code, eintrag: await verschluesseln(TOKEN, p1) }) + '\n```' }) });
+      await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-neu', code, eintrag: await eintragMitPruef(TOKEN, p1) }) + '\n```' }) });
       history.replaceState(null, '', location.pathname);
       m.innerHTML = '<div class="ok">✅ Gespeichert. In ca. 2 Minuten kannst du dich mit dem neuen Passwort anmelden.</div><div class="leiste"><button onclick="location.reload()">Zur Anmeldung</button></div>';
     } catch (e) { m.innerHTML = `<div class="fehler">${e.message}</div>`; $('r-los').disabled = false; }
@@ -496,12 +732,18 @@ async function resetSeite(code) {
 
 $('abmelden').onclick = () => { sessionStorage.removeItem('hdm'); TOKEN = ADMINKEY = null; location.replace(location.pathname); };
 $('testmodus').onchange = () => {
-  TEST = $('testmodus').checked; sessionStorage.setItem('hdm-test', TEST ? '1' : '0');
+  TEST = $('testmodus').checked; sessionStorage.setItem('hdm-test', TEST ? '1' : '0'); if (TEST) localStorage.setItem('hdm-test-gesehen', '1'); zeigeTestangebot();
   $('testhinweis').hidden = !TEST; document.body.classList.toggle('test', TEST);
   MONAT = monateListe()[0]; lade();
 };
 function start() {
-  $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE; $('abmelden').hidden = false;
+  $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE; $('abmelden').hidden = false; $('b-hilfe').hidden = false;
+  $('meinpw').hidden = ROLLE === 'Admin' || !ROLLENKEY;
+  $('zweifaktor').hidden = ROLLE === 'Admin' || !ROLLENKEY; zeigeZf();
+  if (TESTZUGANG) { TEST = true; sessionStorage.setItem('hdm-test', '1'); document.body.classList.add('test', 'nurtest'); $('testband').firstChild.textContent = '🧪 TEST-ZUGANG – hier geht nichts auf die Website · '; }
+  document.body.classList.toggle('lesen', !!LESEN); if (LESEN) { TEST = false; sessionStorage.setItem('hdm-test', '0'); }
+  zeigeTestangebot();
+  if (localStorage.getItem('hdm-tour-v1-' + ROLLE) !== '1') setTimeout(() => { TS = 0; tourZeige(); }, 900);
   $('testmodus').checked = TEST; $('testhinweis').hidden = !TEST; document.body.classList.toggle('test', TEST);
   MONAT = monateListe()[0];
   if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
@@ -509,9 +751,10 @@ function start() {
   clearInterval(TIMER); TIMER = setInterval(() => lade(true), 20000);
 }
 const gemerkt = sessionStorage.getItem('hdm');
-const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1];
+const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1], einCode = /^#einladung=([0-9a-f]{64})$/.exec(location.hash)?.[1];
 if (resetCode) resetSeite(resetCode);
-else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY } = JSON.parse(gemerkt)); start(); }
+else if (einCode) resetSeite(einCode, 'einladung');
+else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF } = JSON.parse(gemerkt)); start(); }
 </script>
 </body>
 </html>
