@@ -30,7 +30,8 @@ button:disabled{opacity:.5;cursor:wait}
 .b-frei{background:#d9f0c8;color:#2d6a0f}.b-ent{background:#fff1c2;color:#6b5000}.b-leer{background:#eee;color:#666}
 .verlauf{max-height:520px;overflow:auto;border:1px solid #e3e3dd;border-radius:6px;padding:12px;background:#fafaf7}
 .verlauf .c{border-bottom:1px solid #e6e6e0;padding:10px 0}.verlauf .c:last-child{border:0}
-.verlauf .wer{font-size:12px;color:#777;margin-bottom:4px}.verlauf img{max-width:100%;height:auto;border-radius:6px}
+.verlauf .wer{font-size:12px;color:#777;margin-bottom:4px}.bilder{display:flex;gap:10px;margin:12px 0;align-items:flex-start}.bilder img{width:calc(50% - 5px);max-width:320px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15)}.bilder img:last-child{width:calc(28% - 5px)}
+.verlauf img{max-width:100%;height:auto;border-radius:6px}
 .verlauf table{border-collapse:collapse}.verlauf td,.verlauf th{border:1px solid #ddd;padding:4px 8px}
 .login{max-width:420px;margin:12vh auto}
 #lade{position:fixed;right:14px;bottom:14px;background:#111;color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none}
@@ -192,10 +193,11 @@ function zeichne() {
     (gesperrt ? '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>' : '') +
     (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
     (fin ? `<div class="ok">📥 <a href="${fin}" target="_blank">Finale Dateien herunterladen</a></div>` : '') +
-    (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption</a></div>` : '');
+    (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption</a></div>` : '') +
+    ((fin || vor) ? `<div class="bilder"><img src="${fin || vor}post-1080x1080.png" alt="Post"><img src="${fin || vor}story-1080x1920.png" alt="Story"></div>` : '');
   $('verlauf').innerHTML = AKT.kommentare.slice().reverse().map((c) => {
     const rolle = /<!-- rolle: ([^>]+?) -->/.exec(c.body || '')?.[1];
-    return `<div class="c"><div class="wer">${new Date(c.created_at).toLocaleString('de-DE')} · ${rolle || (c.user.type === 'Bot' ? 'Automatik' : c.user.login)}</div>${c.body_html || ''}</div>`;
+    return `<div class="c"><div class="wer">${new Date(c.created_at).toLocaleString('de-DE')} · ${rolle || (c.user.type === 'Bot' ? 'Automatik' : c.user.login)}</div>${(c.body_html || '').replace(/<img[^>]*>/g, '')}</div>`;
   }).join('');
 }
 
