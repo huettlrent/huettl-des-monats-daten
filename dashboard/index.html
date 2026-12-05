@@ -676,9 +676,18 @@ $('b-zurueck').onclick = async () => await frage('Freigabe wirklich zurückziehe
 $('b-ueber').onclick = async () => {
   if (!await frage('Das bisherige Fahrzeug für diesen Monat wird ersetzt. Fortfahren?')) return;
   if (!await frage('Wirklich überschreiben? Eine bestehende Freigabe wird aufgehoben.')) return;
-  await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'überschreiben' + signatur() }) });
-  await new Promise((r) => setTimeout(r, 4000));
-  await kommentieren('ja, überschreiben');
+  const nr = AKT.number, seit = Date.now();
+  await gh(`/issues/${nr}/comments`, { method: 'POST', body: JSON.stringify({ body: 'überschreiben' + signatur() }) });
+  // erst bestätigen, wenn die Automatik mit „Wirklich überschreiben?“ geantwortet hat (sonst kommt das „ja“ zu früh an)
+  $('neumeldung').innerHTML = '<div class="warn">⏳ Überschreiben wird vorbereitet (ca. 1 Minute) …</div>';
+  for (let n = 0; n < 30; n++) {
+    await new Promise((r) => setTimeout(r, 5000));
+    const c = await gh(`/issues/${nr}/comments?per_page=100`);
+    if (c.some((x) => x.user?.type === 'Bot' && new Date(x.created_at).getTime() > seit - 2000 && /Wirklich überschreiben/.test(x.body || ''))) {
+      await kommentieren('ja, überschreiben'); $('neumeldung').innerHTML = '<div class="ok">🔄 Bestätigt – das Fahrzeug wird ersetzt. Die Vorschau kommt in ca. 11 Minuten.</div>'; uhrStart(11, MONAT); return;
+    }
+  }
+  $('neumeldung').innerHTML = '<div class="fehler">⚠️ Keine Rückmeldung zum Überschreiben – bitte die Seite neu laden und nochmal versuchen.</div>';
 };
 $('b-aendern').onclick = async () => {
   const was = $('aw').value, wert = $('awert').value.trim();
