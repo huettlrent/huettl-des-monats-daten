@@ -41,6 +41,19 @@
       "test": false,
       "benachrichtigen": false,
       "ablauf": "2026-12-12T19:15:03.945Z"
+    },
+    "d8d2c250ef7b1234857bb0c9cec24b737ad60d25aa3620b8692e20c6859e7d06": {
+      "salt": "h4kO9YLe3jHYph6LffYwEg==",
+      "iv": "Ib1BaVygFT9bl5MH",
+      "iter": 600000,
+      "ct": "KSlP3gVOAE8MB5huodM0XDR9BsVjBAf7BxR8gjsi4+3LTk8MEluu3VuOtn6Qfkzrefv059ZQa/KoRDq/v1m02/V1AP7EgvmqoT6UwUU8EKbCgDbyiJ84No1ATN4nCh5uv1WrqxxUwuxTNpjP0g==",
+      "name": "Thomas",
+      "an": "t.moeller@huettlrent.de",
+      "von": "Admin",
+      "lesen": true,
+      "test": false,
+      "benachrichtigen": false,
+      "ablauf": "2026-12-12T19:15:30.573Z"
     }
   }
 }
