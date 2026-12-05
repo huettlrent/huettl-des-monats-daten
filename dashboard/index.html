@@ -544,6 +544,29 @@ $('b-ki').onclick = () => {
   kommentieren(`ki: ${v}`);
 };
 // ---------- Motivator ----------
+// Motivation des Tages (wechselt täglich, für alle gleich)
+const MOTIVATION = [
+  'Jedes gute Angebot beginnt mit einem guten Foto – du machst den Unterschied.',
+  'Ein Wohnwagen verkauft keine Urlaube. Ihr schon.',
+  'Heute ein Eintrag, morgen ein glücklicher Camper.',
+  'Kleine Schritte, großer Auftritt: Der HÜTTL des Monats lebt von eurer Erfahrung.',
+  'Niemand kennt die Fahrzeuge so gut wie ihr – zeigt es!',
+  'Gute Arbeit sieht man. Ab dem 01. sogar auf der Startseite.',
+  'Früh fertig ist das schönste Gefühl im Monat.',
+  'Wer Begeisterung zeigt, steckt an – auch auf Instagram.',
+  'Jeder Kunde, der sagt „Genau so einen suche ich!“, beginnt hier.',
+  'Ihr bringt Menschen auf Reisen. Was für ein Job!',
+  'Qualität spricht sich herum – und wird geteilt.',
+  'Ein guter Vorteil in einem Satz ist mehr wert als zehn Prospektseiten.',
+  'Team HÜTTL: gemeinsam schneller, gemeinsam besser.',
+  'Heute ist ein guter Tag, um etwas Gutes sichtbar zu machen.',
+  'Die beste Werbung ist ein ehrliches Angebot – genau das macht ihr.',
+  'Danke, dass ihr euch die Zeit nehmt. Es lohnt sich.',
+  'Erst prüfen, dann freigeben, dann zurücklehnen. 😊',
+  'Was ihr heute eintragt, sehen morgen Tausende.',
+  'Leidenschaft für Caravaning merkt man – auch im Detail.',
+  'Ein Monat, ein Fahrzeug, ein Highlight. Ihr schafft das.',
+];
 const TIPPS = [
   'Vorteile mit Zahlen wirken am stärksten – z. B. „10 Jahre Dichtigkeitsgarantie“.',
   'Je größer die Ersparnis, desto öfter wird das Reel geteilt.',
@@ -558,13 +581,13 @@ function zeichneMotivator() {
   let serie = 0; for (const m of monate) { if (statusVon(m)[0] === 'frei') serie++; else break; }
   const offen = monate.find((m) => statusVon(m)[0] !== 'frei');
   const a = offen ? ampel(offen) : null;
-  const tipp = TIPPS[Math.floor(Date.now() / 864e5) % TIPPS.length];
+  const tag = Math.floor(Date.now() / 864e5), tipp = TIPPS[tag % TIPPS.length], motivation = MOTIVATION[(tag * 7) % MOTIVATION.length];
   $('motivator').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
-    <div><div style="font:800 20px system-ui">${gruss} ${esc(ROLLE || '')} 👋</div>${LESEN ? '<div style="display:inline-block;margin-top:6px;background:#FFC20A;color:#111;font:800 12px system-ui;padding:3px 8px;border-radius:4px">👀 NUR ANSICHT</div>' : ''}
+    <div><div style="font:800 20px system-ui">${gruss} ${esc(ROLLE || '')} 👋</div>${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#fff'};border:2px solid #fff;margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
-  ${LESEN ? '' : `<div style="margin-top:12px;font-size:14px;color:#cfcfc6">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div>`;
+  <div style="margin-top:14px;font-size:18px;font-weight:700;font-style:italic;line-height:1.4">✨ „${esc(motivation)}“</div><div style="font-size:12px;opacity:.85;margin-top:2px">Motivation des Tages</div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div>`;
 }
 // ---------- Verbesserungsvorschläge ----------
 async function vorschlagIssue() {
@@ -732,7 +755,7 @@ async function resetSeite(code, art = 'reset') {
   $('login').hidden = true; $('resetseite').hidden = false;
   if (art === 'einladung') {
     try { const z = await (await fetch('zugang.json', { cache: 'no-store' })).json(); const e = z.einladungen?.[await sha(code)];
-      if (e) $('resetseite').querySelector('h2').innerHTML = `Willkommen, ${esc(e.name)}! 👋<br><small style="font-weight:400;font-size:15px;color:#555">${esc(e.von || 'Ein Kollege')} hat dich eingeladen. Lege jetzt dein eigenes Passwort fest.</small>`;
+      if (e) $('resetseite').querySelector('h2').innerHTML = `Willkommen, ${esc(e.name)}! 👋<br><small style="font-weight:400;font-size:15px;color:#555">Du wurdest zum Dashboard „HÜTTL des Monats“ eingeladen. Lege jetzt dein eigenes Passwort fest.</small>`;
     } catch {}
   }
   $('r-los').onclick = async () => {
