@@ -53,7 +53,9 @@ button:disabled{opacity:.5;cursor:wait}
 
 <main id="app" hidden>
   <div class="k">
-    <h2>Monat wählen</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Monat wählen</h2>
+      <label style="display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:#111;cursor:pointer"><input type="checkbox" id="testmodus" style="width:22px;height:22px"> Testmodus</label></div>
+    <div id="testhinweis" class="warn" hidden style="margin-top:12px"><b>🧪 Testmodus:</b> Hier kann alles gefahrlos ausprobiert werden – eintragen, Vorteile und Preise ändern, freigeben. <b>Nichts davon erscheint auf der Website.</b> Test-Einträge sind mit „TEST“ markiert.</div>
     <div id="monate" class="monate"></div>
     <p class="hint" id="fristinfo"></p>
   </div>
@@ -101,7 +103,7 @@ button:disabled{opacity:.5;cursor:wait}
     <div class="leiste"><button class="rot" id="a-notaus">Not-Stopp: Anzeige sofort ausblenden</button><button class="sek" id="a-neustart">Neustart: wieder anzeigen</button></div>
     <h3>E-Mail-Adressen</h3>
     <label for="a-mj">Meldungen zu Eingaben &amp; finale Dateien an</label><input id="a-mj" placeholder="info@jennmade.de">
-    <label for="a-ea">Erinnerungen an HÜTTLrent</label><input id="a-ea" placeholder="a.schoepplein@huettlrent.de, verkauf@huettlrent.de">
+    <label for="a-ea">Erinnerungen an HÜTTLrent</label><input id="a-ea" placeholder="a.schoepplein@huettlrent.de">
     <label for="a-ec">Erinnerungen in Kopie (CC)</label><input id="a-ec" placeholder="info@jennmade.de">
     <p class="hint">Mehrere Adressen mit Komma trennen.</p>
     <div class="leiste"><button class="sek" id="a-mails">E-Mail-Adressen speichern</button></div>
@@ -176,22 +178,37 @@ const signatur = () => `\n\n<!-- rolle: ${ROLLE} -->`;
 async function kommentieren(text) { await gh(`/issues/${AKT.number}/comments`, { method: 'POST', body: JSON.stringify({ body: text + signatur() }) }); lade(true); }
 
 // ---------- Monate ----------
+let TEST = sessionStorage.getItem('hdm-test') === '1';
+const istTest = (m) => (m || '').startsWith('2099-');
 function monateListe() {
+  if (TEST) return ['2099-01', '2099-02', '2099-03'];
   const d = new Date(), out = [];
   for (let i = 0; i < 6; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); out.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); }
   return out;
 }
-const mName = (m) => NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const mName = (m) => istTest(m) ? 'TEST ' + +m.slice(5) : NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const mFormular = (m) => NAMEN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 function statusVon(m) {
   const i = ISSUES.find((x) => x.title.includes(m));
   if (!i) return ['leer', 'leer'];
   return i.frei ? ['frei', 'freigegeben'] : ['ent', 'Entwurf'];
 }
+// Ampel: grün = freigegeben (alles im Lot), orange = ab 5 Tagen vor Ablauf, rot = ab 2 Tagen bzw. abgelaufen; grau = noch Zeit
+function ampel(m) {
+  if (istTest(m)) return null;
+  if (statusVon(m)[0] === 'frei') return ['#2e9d2e', 'Alles im Lot – freigegeben'];
+  const [y, mo] = m.split('-').map(Number), ablauf = new Date(y, mo - 1, 1 - 8, 23, 59);
+  const tage = Math.ceil((ablauf - new Date()) / 864e5);
+  if (tage <= 2) return ['#d62828', tage < 0 ? 'Abgelaufen – nicht freigegeben' : `Dringend – noch ${Math.max(tage, 0)} Tag(e) bis Ablauf`];
+  if (tage <= 5) return ['#f08c00', `Achtung – noch ${tage} Tage bis Ablauf`];
+  return ['#9a9a94', `Noch ${tage} Tage Zeit`];
+}
+const punkt = (a) => a ? `<span title="${a[1]}" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a[0]};margin-right:6px;vertical-align:-1px;box-shadow:0 0 6px ${a[0]}"></span>` : '';
 function zeichneMonate() {
   $('monate').innerHTML = '';
   for (const m of monateListe()) {
     const [k, t] = statusVon(m), btn = document.createElement('button');
-    btn.innerHTML = `${mName(m)}<span class="badge b-${k}">${t}</span>`;
+    btn.innerHTML = `${punkt(ampel(m))}${mName(m)}<span class="badge b-${k}">${t}</span>`;
     if (m === MONAT) btn.className = 'akt';
     btn.onclick = () => { MONAT = m; zeichne(); };
     $('monate').appendChild(btn);
@@ -216,7 +233,7 @@ async function lade(still) {
 function zeichne() {
   zeichneMonate();
   AKT = ISSUES.find((x) => x.title.includes(MONAT)) || null;
-  $('fristinfo').textContent = `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
+  $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
   $('detail').hidden = !AKT;
   if (!AKT) return;
   $('dtitel').textContent = mName(MONAT);
@@ -230,7 +247,9 @@ function zeichne() {
   $('b-aendern').disabled = gesperrt && !AKT.frei; // Preis/Vorteile: bei freigegebenem Monat auch während der Sperre (geht sofort live)
   const arbeitet = AKT.kommentare.length && /neu eingelesen|wird ersetzt|Bestätigt/.test(letzte);
   $('dstatus').innerHTML =
-    (AKT.frei ? '<div class="ok">✅ Freigegeben – geht am 01. automatisch live.</div>' : '<div class="warn">Noch nicht freigegeben.</div>') +
+    (istTest(MONAT) ? '<div class="warn">🧪 TEST – erscheint nie auf der Website.</div>' : '') +
+    (ampel(MONAT) ? `<div style="display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:800;color:${ampel(MONAT)[0]}"><span style="display:inline-flex;gap:5px;background:#1d1f1b;border-radius:20px;padding:5px 8px">${['#d62828', '#f08c00', '#2e9d2e'].map((c) => `<span style="width:16px;height:16px;border-radius:50%;background:${c === ampel(MONAT)[0] ? c : '#3a3a3a'}"></span>`).join('')}</span>${ampel(MONAT)[1]}</div>` : '') +
+    (AKT.frei ? `<div class="ok">✅ Freigegeben${istTest(MONAT) ? ' (Test)' : ' – geht am 01. automatisch live.'}</div>` : '<div class="warn">Noch nicht freigegeben.</div>') +
     (gesperrt ? (AKT.frei ? '<div class="warn">🔒 Gesperrt – nur Preis und Vorteile können noch geändert werden; das geht sofort live.</div>' : '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>') : '') +
     (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
     (ROLLE === 'Admin' ? '<div class="hint">Admin: Post, Story und Reel <b>ohne Wasserzeichen</b> kommen per E-Mail (bei jeder Vorschau und nach der Freigabe).</div>' : '') +
@@ -248,7 +267,7 @@ $('eintragen').onclick = async () => {
   if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte den Link aus der Fahrzeugbörse einfügen: caravan-huettl.de/verkauf/fahrzeuge → Fahrzeug öffnen → Adresse kopieren (…/verkauf/fahrzeuge/f/12345).</div>'; return; }
   const v = (id) => $(id).value.trim() || '_No response_';
   if (AKT && !confirm(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
-  const body = `### Monat\n\n${mName(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Eingetragen von\n\n${ROLLE}`;
+  const body = `### Monat\n\n${mFormular(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Eingetragen von\n\n${ROLLE}`;
   $('eintragen').disabled = true;
   try {
     await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
@@ -258,7 +277,7 @@ $('eintragen').onclick = async () => {
   } catch (e) { $('neumeldung').innerHTML = `<div class="fehler">${e.message}</div>`; }
   $('eintragen').disabled = false;
 };
-$('b-frei').onclick = () => confirm(`${mName(MONAT)} freigeben? Dann geht es am 01. automatisch live.`) && kommentieren('freigeben');
+$('b-frei').onclick = () => confirm(istTest(MONAT) ? `${mName(MONAT)} freigeben? (Test – erscheint nicht auf der Website.)` : `${mName(MONAT)} freigeben? Dann geht es am 01. automatisch live.`) && kommentieren('freigeben');
 $('b-neu').onclick = () => kommentieren('neu');
 $('b-zurueck').onclick = () => confirm('Freigabe wirklich zurückziehen?') && kommentieren('zurückziehen');
 $('b-ueber').onclick = async () => {
@@ -272,11 +291,11 @@ $('b-aendern').onclick = () => {
   const was = $('aw').value, wert = $('awert').value.trim();
   if (!wert) return;
   const name = $('aw').selectedOptions[0].textContent;
-  const text = AKT.frei
+  const text = istTest(MONAT) ? `${name} auf „${wert}“ ändern? (Test – nichts geht auf die Website.)` : AKT.frei
     ? `${name} auf „${wert}“ ändern?\n\nDas geht SOFORT LIVE auf der Website und ersetzt den Wert, der sonst automatisch aus dem Inserat gespiegelt wird. Er wird danach nicht mehr vom Inserat überschrieben.\n\nDie Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`
     : `${name} auf „${wert}“ ändern?\n\nDein Wert ersetzt den Wert aus dem Inserat. Die Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`;
   if (!confirm(text)) return;
-  if (AKT.frei && !confirm('Bist du sicher? Die Änderung ist sofort für alle Besucher sichtbar.')) return;
+  if (AKT.frei && !istTest(MONAT) && !confirm('Bist du sicher? Die Änderung ist sofort für alle Besucher sichtbar.')) return;
   kommentieren(was.startsWith('vorteil') ? `${was}: ${wert}` : `${was}: ${wert.replace(/[^0-9]/g, '')}`);
   $('awert').value = '';
 };
@@ -374,9 +393,15 @@ async function resetSeite(code) {
 }
 
 $('abmelden').onclick = () => { sessionStorage.removeItem('hdm'); TOKEN = ADMINKEY = null; location.replace(location.pathname); };
+$('testmodus').onchange = () => {
+  TEST = $('testmodus').checked; sessionStorage.setItem('hdm-test', TEST ? '1' : '0');
+  $('testhinweis').hidden = !TEST; document.body.style.background = TEST ? '#fff8e1' : '';
+  MONAT = monateListe()[TEST ? 0 : 1]; lade();
+};
 function start() {
   $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE; $('abmelden').hidden = false;
-  MONAT = monateListe()[1];
+  $('testmodus').checked = TEST; $('testhinweis').hidden = !TEST; document.body.style.background = TEST ? '#fff8e1' : '';
+  MONAT = monateListe()[TEST ? 0 : 1];
   if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
   lade();
   clearInterval(TIMER); TIMER = setInterval(() => lade(true), 30000);
