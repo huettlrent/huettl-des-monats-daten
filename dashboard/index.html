@@ -234,6 +234,8 @@ button.sek{padding:12px 20px}
   <div class="k" id="admin" hidden>
     <h2>Admin</h2>
     <div id="astand"><p class="hint">Stand wird geladen …</p></div>
+    <h3>💡 Eingegangene Verbesserungsvorschläge</h3>
+    <div id="vliste"><p class="hint">Wird geladen …</p></div>
     <h3>Website</h3>
     <div class="leiste"><button class="rot" id="a-notaus">Not-Stopp: Anzeige sofort ausblenden</button><button class="sek" id="a-neustart">Neustart: wieder anzeigen</button></div>
     <h3>E-Mail-Adressen</h3>
@@ -960,6 +962,22 @@ async function einladungslisteLaden() {
   } catch { $('einliste').innerHTML = '<p class="hint">Liste konnte nicht geladen werden.</p>'; }
 }
 
+// ---------- Admin: eingegangene Vorschläge ----------
+async function vorschlaegeLaden() {
+  try {
+    const l = await gh('/issues?labels=vorschlag&state=all&per_page=5');
+    if (!l.length) { $('vliste').innerHTML = '<p class="hint">Noch keine Vorschläge eingegangen.</p>'; return; }
+    const alle = [];
+    for (const i of l) for (const c of await gh(`/issues/${i.number}/comments?per_page=100`)) if (/^vorschlag/.test(c.body || '')) alle.push(c);
+    alle.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    $('vliste').innerHTML = alle.length ? '<div class="verlauf" style="max-height:360px">' + alle.map((c) => {
+      const wer = /<!-- rolle: ([^>]+?) -->/.exec(c.body)?.[1] || 'unbekannt';
+      const text = c.body.replace(/^vorschlag\s*/, '').replace(/<!--[\s\S]*?-->/g, '').trim();
+      return `<div class="c"><div class="wer">${new Date(c.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · <b>${esc(wer)}</b></div><div style="white-space:pre-line">${esc(text)}</div></div>`;
+    }).join('') + '</div>' : '<p class="hint">Noch keine Vorschläge eingegangen.</p>';
+  } catch (e) { $('vliste').innerHTML = `<p class="hint">Vorschläge konnten nicht geladen werden: ${esc(e.message)}</p>`; }
+}
+
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code, art = 'reset') {
   $('login').hidden = true; $('resetseite').hidden = false;
@@ -1004,7 +1022,8 @@ function start() {
   if (localStorage.getItem('hdm-tour-v1-' + ROLLE) !== '1') setTimeout(() => { TS = 0; tourZeige(); }, 900);
   $('testmodus').checked = TEST; $('testhinweis').hidden = !TEST; document.body.classList.toggle('test', TEST);
   MONAT = monateListe()[0];
-  if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); }
+  if (ROLLE === 'Admin' && ADMINKEY) { $('admin').hidden = false; adminLaden(); vorschlaegeLaden(); }
+  $('vorschlag').hidden = ROLLE === 'Admin';
   lade();
   clearInterval(TIMER); TIMER = setInterval(() => lade(true), 20000);
 }
