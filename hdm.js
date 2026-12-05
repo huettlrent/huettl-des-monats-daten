@@ -7,8 +7,16 @@
   var basis = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
   var eur = function (n) { return n == null ? '' : n.toLocaleString('de-DE') + ' €'; };
   var datum = function (s) { var p = (s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; };
-  fetch(basis + 'aktuell.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || d.leer) return;
+  // aktuelle Berliner Zeit als "JJJJ-MM-TTTHH:MM" – damit schaltet die Website genau am 01. um 00:01 Uhr um
+  function jetztBerlin() {
+    var t = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (p) { t[p.type] = p.value; });
+    return t.year + '-' + t.month + '-' + t.day + 'T' + t.hour + ':' + t.minute;
+  }
+  fetch(basis + 'plan.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+    var jetzt = jetztBerlin(), d = null;
+    (p && p.eintraege || []).forEach(function (e) { if (e.ab <= jetzt && jetzt < e.endet) d = e; });
+    if (!d) return;
     var werte = {
       modell: d.modell, preis: eur(d.angebotspreis), uvp: eur(d.uvp), ersparnis: eur(d.ersparnis),
       usp1: d.usps[0], usp2: d.usps[1], usp3: d.usps[2], monat: (d.monatsname || '').split(' ')[0], bis: datum(d.bis),

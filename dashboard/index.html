@@ -175,7 +175,7 @@ async function lade(still) {
 function zeichne() {
   zeichneMonate();
   AKT = ISSUES.find((x) => x.title.includes(MONAT)) || null;
-  $('fristinfo').textContent = `Ausgewählt: ${mName(MONAT)} – bitte 10 Werktage vor Monatsbeginn eintragen und freigeben, spätestens 7 Werktage vorher.`;
+  $('fristinfo').textContent = `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
   $('detail').hidden = !AKT;
   if (!AKT) return;
   $('dtitel').textContent = mName(MONAT);
@@ -184,9 +184,12 @@ function zeichne() {
   $('b-ueber').hidden = !konflikt;
   const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
   const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
+  const gesperrt = /ist gesperrt/.test(texte.join(' ')) && /ist gesperrt/.test(letzte);
+  ['b-frei','b-neu','b-zurueck','b-aendern','b-ueber'].forEach((id) => ($(id).disabled = gesperrt));
   const arbeitet = AKT.kommentare.length && /neu eingelesen|wird ersetzt|Bestätigt/.test(letzte);
   $('dstatus').innerHTML =
     (AKT.frei ? '<div class="ok">✅ Freigegeben – geht am 01. automatisch live.</div>' : '<div class="warn">Noch nicht freigegeben.</div>') +
+    (gesperrt ? '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>' : '') +
     (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
     (fin ? `<div class="ok">📥 <a href="${fin}" target="_blank">Finale Dateien herunterladen</a></div>` : '') +
     (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption</a></div>` : '');

@@ -1,0 +1,19 @@
+{
+  "erstellt": "2026-12-05T10:37:55.484Z",
+  "rollen": {
+    "admin": {
+      "name": "Admin",
+      "salt": "G6UqWm8Kuyff76a7+FFdMA==",
+      "iv": "q1Jf1dC7/e4SR8of",
+      "iter": 600000,
+      "ct": "X4ij3DEMHcqnGpA5T9l5OpM6RkU9W2ny94MKi0yNYeYZthHeNRwk1ECcWZ5zaZmJa6X6Yeu2Su4gJKcwvfcOmDV8rmlWEi3SC16UAuKVS08OBx6nKUIQwDAVuMJqk9vNISE6qgIU1Xm/LFQMEQ=="
+    },
+    "huettl": {
+      "name": "HÜTTLrent",
+      "salt": "JdxB+G6dLSi4sQjcqh40Iw==",
+      "iv": "jm0WUG+cJuh0ZktW",
+      "iter": 600000,
+      "ct": "DkkLwaiQdH2pAHwdpKmTbHBCxuqnGIkjSihfrQkiWrs+jkAUgbtsGt8vfdYoTi93ikwahiZ6JSZDOkAy/GypfPkpFRvSBlmLalNC6VS9FItnDNrXcjjbyIAp0JRgT+bH/nPl1QZWFYnzPmBXsQ=="
+    }
+  }
+}
