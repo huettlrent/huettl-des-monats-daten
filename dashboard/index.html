@@ -108,12 +108,12 @@ button.sek{padding:12px 20px}
 #motivator #b-pointe{color:#2A2A2A!important}
 .kal-abo{color:#FF6600}body.nurtest #b-kal-monat,body.nurtest .kal-abo{display:none}
 .mot-raster{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:center}
-.mot-bild{text-align:center}.mot-bild svg{margin:0 auto;animation:wackeln 3s ease-in-out infinite;transform-origin:50% 90%}
+.mot-bild{text-align:center}.mot-bild svg,.mot-bild img{margin:0 auto;animation:wackeln 3s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wackeln{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg) translateY(-2px)}}
 .sprechblase{position:relative;display:inline-block;background:#fff;color:#2A2A2A!important;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;margin-top:6px}
 .sprechblase:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
-@media(max-width:760px){.mot-raster{grid-template-columns:1fr}.mot-bild svg{max-width:200px!important}}
-@media(prefers-reduced-motion:reduce){.mot-bild svg{animation:none}}
+@media(max-width:760px){.mot-raster{grid-template-columns:1fr}.mot-bild img{max-width:200px!important}}
+@media(prefers-reduced-motion:reduce){.mot-bild img{animation:none}}
 #motivator .sprechblase{color:#2A2A2A!important}
 .einzeile{padding:9px 0;border-bottom:1px solid #eee;font-size:16px}
 </style>
@@ -125,6 +125,9 @@ button.sek{padding:12px 20px}
 <main id="login" class="login">
   <div class="k" style="padding-top:0;overflow:hidden">
     <div style="margin:0 -18px 18px;padding:22px 16px;background:linear-gradient(135deg,#1f6f78,#5aa63c);text-align:center"><img src="../logos/huettlrent-weiss.png" alt="HÜTTLrent" style="height:90px;max-width:80%;object-fit:contain"></div>
+    <img src="huetti/winken.webp" alt="Hütti winkt" width="150" style="display:block;width:150px;height:auto;margin:-6px auto 4px">
+    <div style="text-align:center;font-weight:700;margin-bottom:2px">Hallo! Schön, dass du da bist.</div>
+    <div style="text-align:center;font-size:11px;color:#666;margin-bottom:12px">Illustration mit KI erstellt</div>
     <h2>Anmelden</h2>
     <label for="pw">Passwort</label>
     <input id="pw" type="password" autocomplete="current-password">
@@ -714,32 +717,15 @@ function emojiRegen(zeichen) {
     document.body.appendChild(e); setTimeout(() => e.remove(), 4500);
   }
 }
-// Maskottchen „Hütti“: HÜTTL-Wohnwagen (Petrol, grüne Bauchbinde) – Pose wechselt nach Ampel und Jahreszeit (eigene Zeichnung als SVG)
+// Maskottchen „Hütti“ (Bilder in huetti/) – Pose wechselt nach Ampel, besonderen Tagen und Jahreszeit
+const HUETTI_BILDER = {
+  standard: ['winken', 'karte', 'reisen', 'fernglas', 'zelt'], frei: ['jubeln', 'strom'], nikolaus: ['nikolaus'], sonne: ['strand', 'zelt'],
+  party: ['konfetti'], blume: ['waschen', 'winken'], sorge: ['sorge'], wecker: ['wecker'], herbst: ['regen', 'lagerfeuer', 'fernglas'], winter: ['lagerfeuer', 'winken'],
+};
 function huetti(pose, spruch) {
-  const augen = '<circle cx="84" cy="74" r="14" fill="#fff"/><circle cx="124" cy="74" r="14" fill="#fff"/><circle cx="87" cy="77" r="6.5" fill="#1d1f1b"/><circle cx="127" cy="77" r="6.5" fill="#1d1f1b"/><circle cx="89" cy="74" r="2.2" fill="#fff"/><circle cx="129" cy="74" r="2.2" fill="#fff"/>';
-  const laecheln = '<path d="M90 100 Q104 112 118 100" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>';
-  const lachen = '<path d="M86 98 Q104 120 122 98 Z" fill="#fff"/>';
-  const locke = '<path d="M62 44 Q52 18 76 26" fill="none" stroke="#68B42D" stroke-width="6" stroke-linecap="round"/>';
-  const p = {
-    standard: augen + laecheln + locke,
-    frei: augen + lachen + locke + '<path d="M48 96 L34 76" stroke="#1f6f78" stroke-width="9" stroke-linecap="round"/><rect x="22" y="58" width="20" height="20" rx="6" fill="#FFC20A"/><rect x="27" y="46" width="9" height="16" rx="4" fill="#FFC20A"/><circle cx="214" cy="30" r="17" fill="#68B42D"/><path d="M205 30 L211 36 L223 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
-    nikolaus: augen + laecheln + '<path d="M58 50 Q100 -8 168 36 Z" fill="#e3262f"/><rect x="52" y="40" width="112" height="13" rx="6.5" fill="#fff"/><circle cx="170" cy="34" r="9" fill="#fff"/>',
-    sonne: '<rect x="66" y="64" width="34" height="20" rx="8" fill="#1d1f1b"/><rect x="108" y="64" width="34" height="20" rx="8" fill="#1d1f1b"/><rect x="99" y="70" width="10" height="4" fill="#1d1f1b"/>' + lachen + locke + '<circle cx="218" cy="28" r="15" fill="#FFC20A"/><path d="M218 4 V9 M242 28 H237 M235 11 L231 15 M201 11 L205 15" stroke="#FFC20A" stroke-width="3.5" stroke-linecap="round"/>',
-    party: augen + lachen + '<polygon points="104,0 84,44 124,44" fill="#FF6600"/><circle cx="104" cy="0" r="6" fill="#FFC20A"/><circle cx="98" cy="30" r="3" fill="#fff"/><circle cx="110" cy="20" r="3" fill="#fff"/>',
-    blume: augen + laecheln + locke + '<g transform="translate(176 40)"><circle r="6" fill="#FFC20A"/><circle cy="-10" r="6" fill="#ff7eb6"/><circle cx="10" r="6" fill="#ff7eb6"/><circle cy="10" r="6" fill="#ff7eb6"/><circle cx="-10" r="6" fill="#ff7eb6"/></g>',
-    sorge: augen + '<path d="M70 56 L94 62 M138 56 L114 62" stroke="#1d1f1b" stroke-width="4" stroke-linecap="round"/><path d="M92 106 Q104 98 116 106" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M150 50 Q144 62 150 66 Q156 62 150 50 Z" fill="#8fd3ff"/>' + locke,
-    wecker: augen.replace(/r="6.5"/g, 'r="4"') + '<ellipse cx="104" cy="106" rx="9" ry="7" fill="#fff"/><g transform="translate(214 36)"><circle r="18" fill="#d62828"/><circle r="12" fill="#fff"/><path d="M0 -8 V0 L6 4" stroke="#1d1f1b" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="-14" cy="-16" r="6" fill="#d62828"/><circle cx="14" cy="-16" r="6" fill="#d62828"/></g><path d="M180 20 L172 14 M182 50 L172 54" stroke="#d62828" stroke-width="3" stroke-linecap="round"/>' + locke,
-  }[pose] || '';
-  return `<svg viewBox="0 0 260 175" width="100%" style="max-width:260px;display:block" role="img" aria-label="Hütti, das HÜTTL-Maskottchen">
-    <ellipse cx="110" cy="162" rx="96" ry="8" fill="rgba(0,0,0,.2)"/>
-    <rect x="30" y="40" width="160" height="104" rx="40" fill="#1f6f78" stroke="#fff" stroke-width="3"/>
-    <rect x="31.5" y="112" width="157" height="20" fill="#68B42D"/>
-    <text x="110" y="127" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui,sans-serif" letter-spacing="1">HÜTTL</text>
-    <rect x="146" y="60" width="32" height="28" rx="7" fill="#dff3f5"/>
-    <path d="M190 128 L226 138" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="228" cy="138" r="5" fill="#fff"/>
-    <circle cx="80" cy="146" r="17" fill="#1d1f1b" stroke="#fff" stroke-width="2"/><circle cx="80" cy="146" r="6.5" fill="#c9d1d3"/>
-    ${p}
-  </svg><div class="sprechblase">${esc(spruch)}</div><div style="font-size:11px;opacity:.8;margin-top:4px">Illustration mit KI erstellt</div>`;
+  const l = HUETTI_BILDER[pose] || HUETTI_BILDER.standard, n = l[Math.floor(Date.now() / 864e5) % l.length];
+  return `<img src="huetti/${n}.webp" alt="Hütti, das HÜTTL-Maskottchen" width="240" style="width:100%;max-width:240px;height:auto;display:block;margin:0 auto">
+  <div class="sprechblase">${esc(spruch)}</div><div style="font-size:11px;opacity:.8;margin-top:4px">Illustration mit KI erstellt</div>`;
 }
 const HUETTI_SPRUECHE = ['Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
 const TIPPS = [
@@ -770,7 +756,9 @@ function zeichneMotivator() {
   else if (mon === 11) pose = 'nikolaus';
   else if (mon >= 5 && mon <= 7) pose = 'sonne';
   else if (mon >= 2 && mon <= 4) pose = 'blume';
-  else pose = ['standard', 'party', 'standard'][tag % 3];
+  else if (mon >= 8 && mon <= 10) pose = 'herbst';
+  else if (mon <= 1) pose = 'winter';
+  else pose = 'standard';
   const bild = huetti(pose, spruch);
   const spezial = bt.heute ? `<div style="margin-top:14px;background:#fff;color:#2A2A2A;border-radius:10px;padding:14px 16px;border:3px solid #FFC20A"><div style="font-size:22px;font-weight:800;color:#2A2A2A!important">${bt.heute[1]} ${esc(bt.heute[2])}</div><div id="ueberraschung" hidden style="margin-top:6px;font-size:17px;color:#2A2A2A!important">${esc(bt.heute[3])}</div><button id="b-ueber" style="margin-top:10px" onclick="document.getElementById('ueberraschung').hidden=false;this.remove();emojiRegen('${bt.heute[4]}')">🎁 Überraschung öffnen</button></div>`
     : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
