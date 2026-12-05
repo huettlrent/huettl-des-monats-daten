@@ -531,7 +531,7 @@ function zeichne() {
     (ampel(MONAT) ? `<div style="display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:800;color:${ampel(MONAT)[0]}"><span style="display:inline-flex;gap:5px;background:#1d1f1b;border-radius:20px;padding:5px 8px">${['#d62828', '#f08c00', '#2e9d2e'].map((c) => `<span style="width:16px;height:16px;border-radius:50%;background:${c === ampel(MONAT)[0] ? c : '#3a3a3a'}"></span>`).join('')}</span>${ampel(MONAT)[1]}</div>` : '') +
     (AKT.frei ? `<div class="ok">✅ Freigegeben${istTest(MONAT) ? ' (Test)' : ' – geht am 01. automatisch live.'}</div>` : '<div class="warn">Noch nicht freigegeben.</div>') +
     (gesperrt ? (AKT.frei ? '<div class="warn">🔒 Gesperrt – nur Preis und Vorteile können noch geändert werden; das geht sofort live.</div>' : '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>') : '') +
-    (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
+    (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 11 Minuten) …</div>' : '') +
     (ROLLE === 'Admin' ? '<div class="hint">Admin: Post, Story und Reel <b>ohne Wasserzeichen</b> kommen per E-Mail (bei jeder Vorschau und nach der Freigabe).</div>' : '') +
     (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption (mit Wasserzeichen)</a></div>` : '') +
     (vor ? `<div class="bilder"><img src="${vor}post-1080x1080.png" alt="Post"><img src="${vor}story-1080x1920.png" alt="Story"></div>` : '');
@@ -552,7 +552,7 @@ $('eintragen').onclick = async () => {
   try {
     await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
     uhrStart(11, MONAT);
-    $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 5 Minuten unten unter „Verlauf &amp; Vorschau“.</div>';
+    $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 11 Minuten unten (du kannst das Fenster solange schließen) unter „Verlauf &amp; Vorschau“.</div>';
     ['link', 'u1', 'u2', 'u3', 'p1', 'p2'].forEach((id) => ($(id).value = ''));
     setTimeout(() => lade(true), 4000);
   } catch (e) { $('neumeldung').innerHTML = `<div class="fehler">${e.message}</div>`; }
