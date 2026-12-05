@@ -115,6 +115,7 @@ button.sek{padding:12px 20px}
 @media(max-width:760px){.mot-raster{grid-template-columns:1fr}.mot-bild svg{max-width:200px!important}}
 @media(prefers-reduced-motion:reduce){.mot-bild svg{animation:none}}
 #motivator .sprechblase{color:#2A2A2A!important}
+.einzeile{padding:9px 0;border-bottom:1px solid #eee;font-size:16px}
 </style>
 </head>
 <body>
@@ -202,6 +203,8 @@ button.sek{padding:12px 20px}
     <div class="zwei"><div><label for="ein-name">Name</label><input id="ein-name" maxlength="40" placeholder="Vorname Nachname"></div><div><label for="ein-mail">E-Mail</label><input id="ein-mail" type="email" placeholder="name@huettlrent.de"></div></div>
     <div class="leiste"><button class="sek" id="b-einladen">Einladung senden</button></div>
     <div id="einmeldung"></div>
+    <h3>Einladungen &amp; Zugänge</h3>
+    <div id="einliste"><p class="hint">Wird geladen …</p></div>
   </div>
   <div class="k" id="vorschlag">
     <h2>💡 Verbesserungsvorschlag</h2>
@@ -336,6 +339,7 @@ function uhrTick() {
   if (!u) { $('uhr').style.display = 'none'; return; }
   const sek = Math.floor((Date.now() - u.start) / 1000), ges = u.minuten * 60;
   // fertig, sobald nach dem Start eine neue Antwort der Automatik im Monat steht
+  if (u.monat === '__einladung__') { const sek2 = Math.floor((Date.now() - u.start) / 1000); $('uhr').style.display = 'flex'; $('uhrzeit').textContent = `${Math.floor(sek2 / 60)}:${String(sek2 % 60).padStart(2, '0')}`; $('uhrtext').textContent = 'Einladung wird verschickt …'; $('uhrbalken').style.width = Math.min(97, sek2 / 0.9) + '%'; if (sek2 > 300) sessionStorage.removeItem('hdm-uhr'); return; }
   const i = ISSUES.filter((x) => x.title.includes(u.monat)).sort((a, b) => b.number - a.number)[0];
   const fertig = i && i.kommentare.some((c) => c.user?.type === 'Bot' && new Date(c.created_at) > new Date(u.start + 5000));
   if (fertig || sek > ges * 3) {
@@ -729,7 +733,9 @@ $('b-einladen').onclick = async () => {
     const i = await adminIssue();
     await gh(`/issues/${i.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'admin-befehl\n```json\n' + JSON.stringify({ aktion: 'einladung', nurLesen, nurTest, id: await sha(code), blob: await verschluesseln(TOKEN, code), an, name, von: ROLLE, link }) + '\n```' }) });
     $('ein-name').value = ''; $('ein-mail').value = '';
-    m.innerHTML = `<div class="ok">✅ Einladung an ${esc(name)} wird verschickt (ca. 1 Minute).</div>`;
+    m.innerHTML = `<div class="warn">⏳ Einladung an ${esc(name)} wird verschickt … (ca. 1 Minute)</div>`;
+    uhrStart(1.5, '__einladung__');
+    versandVerfolgen(name, Date.now() - 5000, m);
   } catch (e) { m.innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
   $('b-einladen').disabled = false;
 };
@@ -872,6 +878,40 @@ $('b-kal-monat').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `HUETTL-des-Monats-${MONAT}.ics`; a.click();
 };
 
+// ---------- Versand verfolgen & Einladungsliste ----------
+async function adminAntworten(seit) {
+  const i = await adminIssue();
+  const c = await gh(`/issues/${i.number}/comments?per_page=100`);
+  return { issue: i, antworten: c.filter((x) => x.user?.type === 'Bot' && new Date(x.created_at).getTime() >= seit) };
+}
+async function versandVerfolgen(name, seit, m) {
+  for (let n = 0; n < 24; n++) {   // bis zu 4 Minuten, alle 10 Sekunden
+    await new Promise((r) => setTimeout(r, 10000));
+    try {
+      const { antworten } = await adminAntworten(seit);
+      const a = antworten.find((x) => (x.body || '').includes(name));
+      if (!a) continue;
+      sessionStorage.removeItem('hdm-uhr');
+      const zeit = new Date(a.created_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      if (/❌/.test(a.body)) m.innerHTML = `<div class="fehler">❌ Einladung an ${esc(name)} fehlgeschlagen: ${esc(a.body.replace(/^❌\s*/, ''))}</div>`;
+      else if (/E-Mail konnte nicht verschickt werden/.test(a.body)) m.innerHTML = `<div class="fehler">⚠️ Die Einladung an ${esc(name)} ist gespeichert, aber die <b>E-Mail konnte nicht verschickt werden</b> (${zeit} Uhr). Bitte Jennmade Bescheid geben.</div>`;
+      else m.innerHTML = `<div class="ok">✅ <b>E-Mail an ${esc(name)} verschickt</b> um ${zeit} Uhr. Sobald ${esc(name)} das Passwort festgelegt hat, steht hier „Zugang eingerichtet“.</div>`;
+      setTimeout(einladungslisteLaden, 60000); einladungslisteLaden();
+      return;
+    } catch {}
+  }
+  m.innerHTML = `<div class="fehler">⚠️ Keine Rückmeldung zur Einladung an ${esc(name)}. Bitte die Seite neu laden und unten in der Liste nachsehen – oder Jennmade Bescheid geben.</div>`;
+}
+async function einladungslisteLaden() {
+  try {
+    const i = await adminIssue(), st = JSON.parse(/```json\s*([\s\S]*?)```/.exec(i.body || '')?.[1] || 'null');
+    if (!st) { $('einliste').innerHTML = '<p class="hint">Noch keine Einladungen.</p>'; return; }
+    const offen = (st.einladungenOffen || []).map((e) => `<div class="einzeile">📧 <b>${esc(e.name)}</b> <span class="hint" style="margin:0">(${esc(e.an)})</span> – E-Mail verschickt, <b>wartet auf Passwort</b> · Link gültig bis ${new Date(e.ablauf).toLocaleDateString('de-DE')}${e.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${e.test ? ' · <span class="badge b-ent">Test</span>' : ''}</div>`);
+    const da = (st.zugaenge || []).map((z) => `<div class="einzeile">✅ <b>${esc(z.name)}</b> – Zugang eingerichtet${z.seit ? ' am ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}${z.lesen ? ' · <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' · <span class="badge b-ent">Test</span>' : ''}${z.zweifaktor ? ' · <span class="badge b-frei">🛡️ 2FA</span>' : ''}</div>`);
+    $('einliste').innerHTML = [...offen, ...da].join('') || '<p class="hint">Noch keine Einladungen.</p>';
+  } catch { $('einliste').innerHTML = '<p class="hint">Liste konnte nicht geladen werden.</p>'; }
+}
+
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code, art = 'reset') {
   $('login').hidden = true; $('resetseite').hidden = false;
@@ -909,6 +949,7 @@ function start() {
   $('login').hidden = true; $('app').hidden = false; $('wer').textContent = 'angemeldet: ' + ROLLE; $('abmelden').hidden = false; $('b-hilfe').hidden = false;
   $('meinpw').hidden = ROLLE === 'Admin' || !ROLLENKEY;
   $('zweifaktor').hidden = ROLLE === 'Admin' || !ROLLENKEY; zeigeZf();
+  if (!LESEN) einladungslisteLaden();
   if (TESTZUGANG) { TEST = true; sessionStorage.setItem('hdm-test', '1'); document.body.classList.add('test', 'nurtest'); $('testband').firstChild.textContent = '🧪 TEST-ZUGANG – hier geht nichts auf die Website · '; }
   document.body.classList.toggle('lesen', !!LESEN); if (LESEN) { TEST = false; sessionStorage.setItem('hdm-test', '0'); }
   zeigeTestangebot();
