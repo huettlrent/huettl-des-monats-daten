@@ -20,6 +20,8 @@
     var werte = {
       modell: d.modell, preis: eur(d.angebotspreis), uvp: eur(d.uvp), ersparnis: eur(d.ersparnis),
       usp1: d.usps[0], usp2: d.usps[1], usp3: d.usps[2], monat: (d.monatsname || '').split(' ')[0], bis: datum(d.bis),
+      monatnr: (d.monat || '').slice(5), monatgross: (d.monatsname || '').split(' ')[0].toUpperCase(), nurim: 'Nur im ' + (d.monatsname || ''),
+      siegel: 'H\u00dcTTL DES MONATS \u00b7 ' + (d.monatsname || '').toUpperCase() + ' \u00b7 ', kurz: (d.usps || []).filter(Boolean).join(' \u00b7 '),
     };
     document.querySelectorAll('[data-hdm-block]').forEach(function (b) {
       b.querySelectorAll('[data-hdm]').forEach(function (el) {
@@ -34,6 +36,9 @@
         else if (k === 'link') el.href = d.link;
         else if (k in werte) el.textContent = werte[k];
       });
+      // ohne UVP/Ersparnis: die zugehörigen Hinweise ausblenden
+      if (!d.ersparnis) b.querySelectorAll('.hdm-save').forEach(function (x) { x.hidden = true; x.style.display = 'none'; });
+      if (!d.uvp) b.querySelectorAll('[data-hdm="uvp"]').forEach(function (x) { var p = x.closest('small,s') || x; p.style.display = 'none'; });
       if (d.kiErzeugt) { var ki = document.createElement('small'); ki.textContent = 'Mit KI erstellt'; ki.className = 'hdm-ki'; b.appendChild(ki); }
       b.hidden = false;
     });

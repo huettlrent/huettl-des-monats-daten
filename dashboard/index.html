@@ -108,6 +108,13 @@ button:disabled{opacity:.5;cursor:wait}
     <label for="a-ran">Link zum Passwort-Setzen schicken an</label><input id="a-ran" type="email" placeholder="name@huettlrent.de">
     <p class="hint">Die Person bekommt eine E-Mail mit einem Link (48 Stunden gültig, nur einmal nutzbar) und legt ihr Passwort selbst fest. Das alte Passwort gilt danach nicht mehr. Funktioniert auch, um einen gesperrten Zugang wieder freizuschalten.</p>
     <div class="leiste"><button class="sek" id="a-reset">Link verschicken</button><button class="rot" id="a-sperren">Zugang sperren</button></div>
+    <h3>Code für TYPO3 (einmalig einfügen)</h3>
+    <p class="hint">Das gewählte Layout einmal in ein HTML-Element in TYPO3 einfügen und speichern, danach „Frontend-Caches leeren“. Die Inhalte wechseln jeden 01. um 00:01 Uhr automatisch. Der Code muss nie wieder ersetzt werden. Ist nichts freigegeben oder der Not-Stopp aktiv, bleibt der Bereich unsichtbar.</p>
+    <div class="leiste">
+      <button class="sek" data-t3="a">A · Bühne kopieren</button><button class="sek" data-t3="b">B · Siegel kopieren</button>
+      <button class="sek" data-t3="c">C · Band kopieren</button><button class="sek" data-t3="d">D · Preisschild kopieren</button>
+    </div>
+    <textarea id="t3code" rows="5" readonly style="margin-top:10px;font:12px ui-monospace,Menlo,monospace" hidden></textarea>
     <div id="ameldung"></div>
     <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Einrichtung (einmalig): Admin-Schlüssel</summary>
       <p class="hint">Damit nur du Admin-Befehle geben kannst, braucht GitHub diesen Schlüssel als Secret <b>ADMIN_SCHLUESSEL</b> (Repository huettl-des-monats → Settings → Secrets and variables → Actions). Er entsteht aus deinem Admin-Passwort und ändert sich nur, wenn sich das Passwort ändert.</p>
@@ -224,9 +231,9 @@ function zeichne() {
     (AKT.frei ? '<div class="ok">✅ Freigegeben – geht am 01. automatisch live.</div>' : '<div class="warn">Noch nicht freigegeben.</div>') +
     (gesperrt ? '<div class="fehler">🔒 Dieser Monat ist gesperrt – Änderungen sind nicht mehr möglich.</div>' : '') +
     (arbeitet ? '<div class="warn">⏳ Wird gerade verarbeitet (ca. 5 Minuten) …</div>' : '') +
-    (fin ? `<div class="ok">📥 <a href="${fin}" target="_blank">Finale Dateien herunterladen</a></div>` : '') +
-    (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption</a></div>` : '') +
-    ((fin || vor) ? `<div class="bilder"><img src="${fin || vor}post-1080x1080.png" alt="Post"><img src="${fin || vor}story-1080x1920.png" alt="Story"></div>` : '');
+    (ROLLE === 'Admin' ? '<div class="hint">Admin: Post, Story und Reel <b>ohne Wasserzeichen</b> kommen per E-Mail (bei jeder Vorschau und nach der Freigabe).</div>' : '') +
+    (vor ? `<div>👀 <a href="${vor}" target="_blank">Vorschau Post, Story, Reel &amp; Caption (mit Wasserzeichen)</a></div>` : '') +
+    (vor ? `<div class="bilder"><img src="${vor}post-1080x1080.png" alt="Post"><img src="${vor}story-1080x1920.png" alt="Story"></div>` : '');
   $('verlauf').innerHTML = AKT.kommentare.slice().reverse().map((c) => {
     const rolle = /<!-- rolle: ([^>]+?) -->/.exec(c.body || '')?.[1];
     return `<div class="c"><div class="wer">${new Date(c.created_at).toLocaleString('de-DE')} · ${rolle || (c.user.type === 'Bot' ? 'Automatik' : c.user.login)}</div>${(c.body_html || '').replace(/<img[^>]*>/g, '')}</div>`;
@@ -325,6 +332,13 @@ $('a-reset').onclick = async () => {
   await adminBefehl({ aktion: 'reset', an, id: await sha(code), blob: await verschluesseln(TOKEN, code), link }, 'Link verschicken');
 };
 $('a-key').onclick = async () => { await navigator.clipboard.writeText(ADMINKEY); $('ameldung').innerHTML = '<div class="ok">Schlüssel kopiert. In GitHub als Secret ADMIN_SCHLUESSEL einfügen.</div>'; };
+
+document.querySelectorAll('[data-t3]').forEach((b) => (b.onclick = async () => {
+  const t = await (await fetch('../typo3/layout-' + b.dataset.t3 + '.html', { cache: 'no-store' })).text();
+  $('t3code').hidden = false; $('t3code').value = t;
+  try { await navigator.clipboard.writeText(t); $('ameldung').innerHTML = `<div class="ok">✅ Code für Layout ${b.dataset.t3.toUpperCase()} kopiert. In TYPO3 in ein HTML-Element einfügen.</div>`; }
+  catch { $('t3code').select(); $('ameldung').innerHTML = '<div class="warn">Bitte den markierten Code mit Strg/Cmd + C kopieren.</div>'; }
+}));
 
 // ---------- Passwort über Link setzen ----------
 async function resetSeite(code) {
