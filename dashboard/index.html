@@ -1098,6 +1098,7 @@ async function anwPuls() {
 async function anwFuellen(st) {
   ANW_ST = st;
   const els = document.querySelectorAll('[data-anw]'); if (!els.length) return;
+  if (ROLLE !== 'Admin') { els.forEach((e) => e.remove()); return; }   // nur der Admin sieht Login/Online/Mails
   let l = []; try { l = await anwListe(); } catch {}
   const mails = st.mails || [], fmt = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   for (const el of els) {
