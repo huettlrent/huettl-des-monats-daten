@@ -2,10 +2,10 @@
    Einbindung (einmalig, z. B. im TYPO3-HTML-Element):
      <div data-hdm-block hidden> … Layout (nach Abstimmung) mit data-hdm="logo|logo-hell|modell|preis|uvp|ersparnis|usp1|usp2|usp3|monat|bis|link|bild" … </div>
      <script src="https://<konto>.github.io/<repo>/hdm.js" defer></script>
-   Ist für den Monat nichts freigegeben, bleibt der Block unsichtbar. Keine Cookies, kein Tracking. */
+   Ist f\u00fcr den Monat nichts freigegeben, bleibt der Block unsichtbar. Keine Cookies, kein Tracking. */
 (function () {
   var basis = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
-  var eur = function (n) { return n == null ? '' : n.toLocaleString('de-DE') + ' €'; };
+  var eur = function (n) { return n == null ? '' : n.toLocaleString('de-DE') + ' \u20ac'; };
   var datum = function (s) { var p = (s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; };
   // aktuelle Berliner Zeit als "JJJJ-MM-TTTHH:MM" – damit schaltet die Website genau am 01. um 00:01 Uhr um
   function jetztBerlin() {
