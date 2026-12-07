@@ -56,6 +56,19 @@
       "test": true,
       "ablauf": "2026-12-12T15:39:44.200Z",
       "anHash": "edd64e0c435cf42fc250c83dcb7589e589278b4c5b94ce9021b9b20e28035800"
+    },
+    "a4b0d3cdd2922f00b474062719913414b458a6c2960af0d51b67603235a04963": {
+      "salt": "cRzVmzI1uIMVfuJp0BEplg==",
+      "iv": "8/fY2mbukrcaaXDd",
+      "iter": 600000,
+      "ct": "PEJatR3L50NNlOXMlbhXFOKCI3y1g/Vn71HYgXHoHKy92ZR7gqX7c2+UFMyeU0m/zxMO1OpmwHOa6aPMaFRsQUe6rPSdA5XSPOBgqZ6UIa5jLurCQrBWpW0Pac5Ya0Xl1Bq7tqwFoMNFfpUnPboGJhRiY+Fr2cBb94w1DLvsIvsM59mLfGxK8mHyYtJijWlZ3aD+yqijCXsF9HHC1KfNOx5/qrsQEvfUdGcvEi/sxijW1wQpzCZFMgOTI3HtQadmrpeq6fbz3blosI13nly0mGBPSJeV7Us/ph2OjxkP7w==",
+      "name": "Jennifer Test",
+      "von": "Admin",
+      "lesen": true,
+      "test": false,
+      "benachrichtigen": false,
+      "ablauf": "2026-12-14T12:20:20.314Z",
+      "anHash": "db74009929cdd5e042d1bbda220353a5397a7f56bea56756f4da9b0170d69dba"
     }
   },
   "lesepaket": {
