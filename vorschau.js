@@ -8,6 +8,8 @@
   function start() {
     var root = document.getElementById('hdm'); if (!root) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    // Dezember-Ank\u00fcndigung oben auf der Vorschauseite zeigen
+    var t = document.createElement('script'); t.src = basis + 'teaser.js'; t.charset = 'utf-8'; t.setAttribute('data-vor', '#hdm .hdm-cta-top'); root.appendChild(t);
     holen('c/test.txt').then(function (r) { return r.text(); }).catch(function () { return holen('c/2099-01.txt').then(function (r) { return r.text(); }); }).then(function (ordner) {
       var pfad = 'c/' + ordner.trim() + '/';
       return holen(pfad + 'website.json').then(function (r) { return r.json(); }).then(function (d) { zeigen(root, d, basis + pfad); });
