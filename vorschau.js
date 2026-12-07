@@ -19,7 +19,7 @@
     var text = function (q, t) { alle(q, function (x) { x.textContent = t; }); };
     alle('.hdm-stage img, .hdm-peek > img:not(.hdm-logo), .hdm-seal img, .hdm-c img:not(.hdm-logo), .hdm-dimg img, .r-car', function (i) { i.src = pfad + 'website.webp'; i.alt = d.modell; });
     alle('img.hdm-logo', function (i) {
-      if (!d.marke) { i.style.display = 'none'; return; }
+      if (!d.marke) { i.style.setProperty('display', 'none', 'important'); return; }
       i.src = basis + 'logos/' + d.marke.key + (i.getAttribute('data-hdm-logo') === 'g' ? '-farbe' : '-weiss') + '.webp'; i.alt = d.marke.name;
     });
     text('.hdm-a h2, .hdm-d h2, .hdm-peek h3, .hdm-c h3, .r-name', d.modell);
@@ -39,6 +39,7 @@
     text('.hdm-brand i', monat.toUpperCase());
     text('.hdm-mon', d.monat.slice(5));
     text('textPath', 'H\u00dcTTL DES MONATS \u00b7 ' + monat.toUpperCase() + ' \u00b7 ');
+    text('.hdm-db h4', d.modell);
     alle('a.hdm-cta', function (a) { a.href = d.quelle; });
     var lab = root.querySelector('.hdm-lab');
     if (lab) lab.innerHTML = '<b>Testfahrzeug</b> \u2014 immer das zuletzt getestete Inserat, keine laufende Aktion.';
