@@ -357,7 +357,7 @@ button.sek{padding:12px 20px}
 
 <script>
 const REPO = 'huettlrent/huettl-des-monats', LABEL = 'huettl-des-monats', POSTREPO = 'huettlrent/huettl-des-monats-postfach';
-let KLAR = null, POSTTOKEN = null;
+let KLAR = null, POSTTOKEN = null, EINMAL = null;
 // Entschlüsselter Inhalt: entweder der Haupt-Schlüssel oder (bei „Nur ansehen“) ein Paket aus Lese- + Postfach-Schlüssel
 function setzeKlar(k) { KLAR = k; if (String(k).trim().startsWith('{')) { const p = JSON.parse(k); TOKEN = p.lese; POSTTOKEN = p.post; } else { TOKEN = k; POSTTOKEN = null; } }
 
@@ -405,15 +405,20 @@ async function anmelden() {
           setzeKlar(await entschluesseln(eintrag, pw + ':' + (await passkeyPrf(eintrag.zweifaktor))));
           $('loginfehler').className = 'fehler';
         } else setzeKlar(await entschluesseln(eintrag, pw));
+        if (eintrag.einmal) EINMAL = eintrag;
         ROLLE = eintrag.name || rolle; LESEN = !!eintrag.lesen; ROLLENKEY = rolle; TESTZUGANG = !!eintrag.test; ZF = !!eintrag.zweifaktor; break;
       } catch (err) { if (eintrag.zweifaktor && /NotAllowed|abgebrochen|unterstützt/i.test(err.name + err.message)) throw new Error('Zwei-Faktor-Bestätigung abgebrochen oder auf diesem Gerät nicht möglich. Bitte das Gerät verwenden, mit dem der Schutz eingerichtet wurde.'); }
     }
     if (!TOKEN) throw new Error('E-Mail oder Passwort falsch.');
+    if (EINMAL && new Date(EINMAL.ablauf) < new Date()) { TOKEN = EINMAL = null; throw new Error('Das Einmal-Passwort ist abgelaufen. Bitte ein neues anfordern.'); }
     if (ROLLE === 'Admin') ADMINKEY = await adminSchluessel($('pw').value);
     try { localStorage.setItem('hdm-mail', mail); } catch {}
-    sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN }));
-    sessionStorage.setItem('hdm-neu', '1');
-    start();
+    const weiter = () => {
+      sessionStorage.setItem('hdm', JSON.stringify({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN }));
+      sessionStorage.setItem('hdm-neu', '1');
+      start();
+    };
+    if (EINMAL) { const e = EINMAL; EINMAL = null; const alt = $('pw').value; $('pw').value = ''; pflichtwechsel(e, alt, weiter); } else weiter();
   } catch (e) { $('loginfehler').textContent = e.message.includes('JSON') ? 'Das Dashboard ist noch nicht eingerichtet.' : e.message; $('loginfehler').hidden = false; }
   $('anmelden').disabled = false;
 }
@@ -718,6 +723,38 @@ $('b-aendern').onclick = async () => {
 // ---------- Admin ----------
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let ADMINKEY = null, ADMINISSUE = null;
+// ohne verwechselbare Zeichen (0/O, 1/I/L), gut am Telefon durchzugeben
+const einmalPasswort = () => Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('').replace(/(.{4})(?=.)/g, '$1-');
+// Nach Anmeldung mit Einmal-Passwort: erst ein eigenes festlegen
+function pflichtwechsel(eintrag, alt, weiter) {
+  const d = document.createElement('div');
+  d.id = 'pflicht';
+  d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f3ef;overflow:auto;padding:24px 16px';
+  d.innerHTML = '<div class="k" style="max-width:440px;margin:0 auto"><h2>Eigenes Passwort festlegen</h2><p class="hint">Du hast dich mit einem Einmal-Passwort angemeldet. Bitte lege jetzt dein eigenes fest (mind. 12 Zeichen).</p><label>Neues Passwort</label><input id="e1" type="password" autocomplete="new-password"><label>Wiederholen</label><input id="e2" type="password" autocomplete="new-password"><div class="leiste"><button id="e-los">Speichern</button></div><div id="e-m"></div></div>';
+  document.body.appendChild(d); augen(d);
+  $('e-los').onclick = async () => {
+    const p1 = $('e1').value, m = $('e-m');
+    if (p1.length < 12) return (m.innerHTML = '<div class="fehler">Mindestens 12 Zeichen.</div>');
+    if (p1 !== $('e2').value) return (m.innerHTML = '<div class="fehler">Die Passwörter stimmen nicht überein.</div>');
+    if (p1 === alt) return (m.innerHTML = '<div class="fehler">Bitte ein anderes als das Einmal-Passwort wählen.</div>');
+    $('e-los').disabled = true; m.innerHTML = '<div class="warn">⏳ Wird gespeichert …</div>';
+    try {
+      await befehlPosten('admin-befehl\n```json\n' + JSON.stringify({ aktion: 'passwort-aendern', rolle: ROLLENKEY, beweis: await beweis(alt, eintrag.salt), eintrag: await eintragMitPruef(KLAR, p1) }) + '\n```');
+      m.innerHTML = '<div class="ok">✅ Gespeichert. Dein neues Passwort gilt in ca. 2 Minuten.</div><div class="leiste"><button id="e-weiter">Weiter zum Dashboard</button></div>';
+      $('e-weiter').onclick = () => { d.remove(); weiter(); };
+    } catch (e) { m.innerHTML = `<div class="fehler">${esc(e.message)}</div>`; $('e-los').disabled = false; }
+  };
+}
+// Auge in jedem Passwortfeld: nur die eigene Eingabe anzeigen/verbergen
+function augen(wurzel) {
+  wurzel.querySelectorAll('input[type="password"]').forEach((f) => {
+    const h = document.createElement('span'), a = document.createElement('button');
+    h.style.cssText = 'display:block;position:relative'; f.before(h); h.append(f, a); f.style.paddingRight = '52px';
+    a.type = 'button'; a.textContent = '👁️'; a.setAttribute('aria-label', 'Passwort anzeigen');
+    a.style.cssText = 'position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;min-width:0;height:40px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;opacity:.55';
+    a.onclick = () => { const auf = f.type === 'password'; f.type = auf ? 'text' : 'password'; a.style.opacity = auf ? '1' : '.55'; a.setAttribute('aria-label', auf ? 'Passwort verbergen' : 'Passwort anzeigen'); };
+  });
+}
 const hex = (u8) => [...new Uint8Array(u8)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const b64e = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
 async function adminSchluessel(pw) {
@@ -763,7 +800,7 @@ async function adminLaden() {
       (st.aenderungen?.length ? '<h3>Änderungsprotokoll</h3><div class="verlauf" style="max-height:300px"><table style="width:100%;font-size:13px;border-collapse:collapse">' +
         '<tr><th style="text-align:left">Wann</th><th style="text-align:left">Wer</th><th style="text-align:left">Monat</th><th style="text-align:left">Was</th><th style="text-align:left">Alt → Neu</th></tr>' +
         st.aenderungen.map((a) => `<tr><td>${new Date(a.zeit).toLocaleString('de-DE')}</td><td>${esc(a.wer)}</td><td>${esc(a.monat)}</td><td>${esc(a.feld)}${a.live ? ' <b>(live)</b>' : ''}</td><td>${esc(a.alt)} → ${esc(a.neu)}</td></tr>`).join('') + '</table></div>' : '<p class="hint">Änderungsprotokoll: noch keine Änderungen.</p>') +
-      '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}<br><small style="color:#555" data-anw="${esc(z.key)}" data-an="${esc(z.an || '')}">…</small></span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-info="${esc(z.key)}" data-name="${esc(z.name)}">📧 Anmelde-Info</button><button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
+      '<h3>Zugänge</h3>' + `<p class="hint">Erinnerungen & Freigabe-Mails gehen an: <b>${esc((st.empfaenger || []).join(', ') || '–')}</b> (feste Adressen oben + Personen mit 🔔)</p>` + ((st.zugaenge || []).length ? '<div class="leiste" style="margin:0 0 8px"><button class="rot" id="a-alle-sperren">Alle Zugänge sperren</button></div>' : '') + ((st.zugaenge || []).map((z) => `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span>👤 <b>${esc(z.name)}</b>${z.lesen ? ' <span class="badge b-leer">nur ansehen</span>' : ''}${z.test ? ' <span class="badge b-ent">Test-Zugang</span>' : ''}${z.zweifaktor ? ' <span class="badge b-frei">🛡️ 2FA</span>' : ''}${z.von ? ` <small style="color:#777">eingeladen von ${esc(z.von)}${z.seit ? ', ' + new Date(z.seit).toLocaleDateString('de-DE') : ''}</small>` : ''}<br><small style="color:#555" data-anw="${esc(z.key)}" data-an="${esc(z.an || '')}">…</small></span><span style="display:flex;gap:6px;flex-wrap:wrap">${z.lesen || z.test ? '' : `<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-glocke="${esc(z.key)}" data-name="${esc(z.name)}" data-an="${esc(z.an || '')}" data-ein="${z.benachrichtigen ? '1' : ''}">${z.benachrichtigen ? '🔔 Mails an' : '🔕 Mails aus'}</button>`}<button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-info="${esc(z.key)}" data-name="${esc(z.name)}">📧 Anmelde-Info</button><button class="sek" data-einmal="${esc(z.key)}" data-name="${esc(z.name)}" data-lesen="${z.lesen ? 1 : ''}">🔑 Einmal-Passwort</button><button class="sek" style="padding:7px 12px;font-size:14px;min-height:0" data-pwlink="${esc(z.key)}" data-name="${esc(z.name)}">Passwort-Link</button><button class="rot" style="padding:7px 12px;font-size:14px;min-height:0" data-sperre="${esc(z.key)}" data-name="${esc(z.name)}">Sperren</button></span></div>`).join('') || '<p class="hint">Keine weiteren Zugänge.</p>') +
       ((st.einladungenOffen || []).length ? '<p class="hint">Offene Einladungen: ' + st.einladungenOffen.map((e) => `${esc(e.name)} (${esc(e.an)}, bis ${new Date(e.ablauf).toLocaleDateString('de-DE')})`).join(', ') + '</p>' : '') +
       '' + ($('lpstand').innerHTML = st.lesepaket ? '<div class="ok">🔐 Lese-Zugang ist eingerichtet' + (typeof st.lesepaket === 'string' ? ' (seit ' + new Date(st.lesepaket).toLocaleDateString('de-DE') + ')' : '') + '.</div>' : '<div class="warn">Noch nicht eingerichtet – „Nur ansehen“ ist bisher nur in der Oberfläche gesperrt.</div>', '') +
       (st.resetOffenBis ? `<div class="warn">📧 Ein Passwort-Link ist offen bis ${new Date(st.resetOffenBis).toLocaleString('de-DE')}.</div>` : '');
@@ -784,6 +821,14 @@ async function adminLaden() {
       if (!an || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(an.trim())) return;
       const code = hex(crypto.getRandomValues(new Uint8Array(32)));
       await adminBefehl({ aktion: 'reset', rolle: b.dataset.pwlink, an: an.trim(), id: await sha(code), blob: await verschluesseln(TOKEN, code), link: location.origin + location.pathname + '#reset=' + code }, `Passwort-Link für ${b.dataset.name}`);
+    }));
+    $('astand').querySelectorAll('[data-einmal]').forEach((b) => (b.onclick = async () => {
+      if (!await frage(`Einmal-Passwort für ${b.dataset.name} erzeugen? Das bisherige Passwort gilt dann nicht mehr.`)) return;
+      let inhalt = TOKEN;
+      if (b.dataset.lesen) { const z = await (await fetch('zugang.json', { cache: 'no-store' })).json(); if (z.lesepaket) inhalt = await entschluesseln(z.lesepaket, TOKEN); }
+      const neu = einmalPasswort();
+      await adminBefehl({ aktion: 'einmalpasswort', rolle: b.dataset.einmal, eintrag: await eintragMitPruef(inhalt, neu) }, `Einmal-Passwort für ${b.dataset.name}`);
+      await eingabe(`Einmal-Passwort für ${b.dataset.name} – jetzt notieren, es wird nicht noch einmal angezeigt. Gilt in ca. 2 Minuten, 48 Stunden lang.`, neu);
     }));
     $('astand').querySelectorAll('[data-sperre]').forEach((b) => (b.onclick = async () => await frage(`Zugang „${b.dataset.name}“ sperren? Das Passwort funktioniert danach nicht mehr.`) && await frage('Wirklich sperren?') && adminBefehl({ aktion: 'sperren', rolle: b.dataset.sperre }, 'Zugang sperren')));
   } catch (err) { $('astand').innerHTML = `<div class="fehler">${err.message}</div>`; }
@@ -1325,15 +1370,6 @@ if (resetCode) resetSeite(resetCode);
 else if (einCode) resetSeite(einCode, 'einladung');
 else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN } = JSON.parse(gemerkt)); KLAR = KLAR || TOKEN; start(); }
 </script>
-<script>
-// Auge in jedem Passwortfeld: nur die eigene Eingabe anzeigen/verbergen
-document.querySelectorAll('input[type="password"]').forEach((f) => {
-  const h = document.createElement('span'), a = document.createElement('button');
-  h.style.cssText = 'display:block;position:relative'; f.before(h); h.append(f, a); f.style.paddingRight = '52px';
-  a.type = 'button'; a.textContent = '👁️'; a.setAttribute('aria-label', 'Passwort anzeigen');
-  a.style.cssText = 'position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;min-width:0;height:40px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;opacity:.55';
-  a.onclick = () => { const auf = f.type === 'password'; f.type = auf ? 'text' : 'password'; a.style.opacity = auf ? '1' : '.55'; a.setAttribute('aria-label', auf ? 'Passwort verbergen' : 'Passwort anzeigen'); };
-});
-</script>
+<script>augen(document);</script>
 </body>
 </html>
