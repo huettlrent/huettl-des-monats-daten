@@ -1,0 +1,13 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HÜTTL des Monats</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px;color:#2a2a2a}a{color:#3d7a16}</style></head>
+<body><h1>HÜTTL des Monats</h1><p id="t">Seite nicht gefunden.</p>
+<script>
+// Alter Vorschau-Link (c/<Monat>-<Code>/…)? Dann zur aktuellen Vorschau dieses Monats weiterleiten.
+const m = /^(.*\/c\/)(\d{4}-\d{2})-[0-9a-f]+(\/.*)?$/.exec(location.pathname);
+if (m) fetch(m[1] + m[2] + '.txt', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((n) => {
+  n = n.trim();
+  const ziel = m[1] + n + (m[3] || '/');
+  if (/^\d{4}-\d{2}-[0-9a-f]+$/.test(n) && ziel !== location.pathname) location.replace(ziel);
+  else document.getElementById('t').textContent = 'Diese Vorschau gibt es nicht mehr. Den aktuellen Link findest du im Dashboard.';
+});
+</script></body></html>
