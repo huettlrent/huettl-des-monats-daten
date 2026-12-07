@@ -207,11 +207,12 @@ button.sek{padding:12px 20px}
     <div class="warn" style="font-size:14px"><b>Wichtig:</b> Den Link bitte aus der Fahrzeugbörse auf <a href="https://www.caravan-huettl.de/verkauf/fahrzeuge/" target="_blank" rel="noopener">caravan-huettl.de/verkauf/fahrzeuge</a> nehmen: Fahrzeug dort öffnen und die Adresse oben aus dem Browser kopieren. Sie sieht so aus: <code style="word-break:break-all">https://www.caravan-huettl.de/verkauf/fahrzeuge/f/27788768</code></div>
     <p class="hint">Preise, Bild, Logo, Post, Story, Reel und Caption entstehen automatisch.</p>
     <div class="ok" style="font-size:14px">🔄 <b>Live-Spiegel:</b> Angebotspreis, UVP und die 3 Vorteile werden stündlich neu aus dem Inserat übernommen, auch im laufenden Monat und trotz Sperre. Wird das Inserat auf caravan-huettl.de geändert, ändert sich die Website automatisch mit. Werte, die hier selbst festgelegt wurden, bleiben unverändert.</div>
-    <details><summary style="cursor:pointer;margin-top:12px;font-weight:700">Vorteile oder Preis selbst festlegen (optional)</summary>
+    <details><summary style="cursor:pointer;margin-top:12px;font-weight:700">Vorteile, Preis oder Enddatum selbst festlegen (optional)</summary>
       <label>Vorteil 1</label><input id="u1" maxlength="40" placeholder="leer = Vorschlag aus dem Inserat">
       <label>Vorteil 2</label><input id="u2" maxlength="40">
       <label>Vorteil 3</label><input id="u3" maxlength="40">
       <div class="zwei"><div><label>Angebotspreis</label><input id="p1" inputmode="numeric" placeholder="leer = aus dem Inserat"></div><div><label>UVP</label><input id="p2" inputmode="numeric" placeholder="leer = aus dem Inserat"></div></div>
+      <label for="gb">Aktion gültig bis</label><select id="gb"></select>
     </details>
     <div class="leiste"><button id="eintragen">Eintragen</button></div>
     <div id="neumeldung"></div>
@@ -237,10 +238,10 @@ button.sek{padding:12px 20px}
       <button class="rot" id="b-ueber" hidden>Überschreiben …</button>
     </div>
     <div class="schreib">
-    <h3>Vorteile oder Preis ändern</h3>
+    <h3>Vorteile, Preis oder Enddatum ändern</h3>
     <div class="zwei">
-      <div><label>Was ändern?</label><select id="aw"><option value="vorteil 1">Vorteil 1</option><option value="vorteil 2">Vorteil 2</option><option value="vorteil 3">Vorteil 3</option><option value="preis">Angebotspreis</option><option value="uvp">UVP</option></select></div>
-      <div><label>Neuer Wert</label><input id="awert" maxlength="40"></div>
+      <div><label>Was ändern?</label><select id="aw"><option value="vorteil 1">Vorteil 1</option><option value="vorteil 2">Vorteil 2</option><option value="vorteil 3">Vorteil 3</option><option value="preis">Angebotspreis</option><option value="uvp">UVP</option><option value="bis">Gültig bis</option></select></div>
+      <div><label>Neuer Wert</label><input id="awert" maxlength="40"><select id="abis" hidden></select></div>
     </div>
     <div class="leiste"><button class="sek" id="b-aendern">Übernehmen</button></div>
     <p class="hint">Ist der Monat freigegeben, geht die Änderung sofort live – die Freigabe bleibt. Selbst festgelegte Werte werden nicht mehr vom Inserat überschrieben.</p>
@@ -547,10 +548,11 @@ async function layoutDaten() {
   return { e: await j.json(), ord: VORSCHAU_FINAL ? 'freigegeben' : 'entwurf', bild: VORSCHAU_URL + 'website.webp' };
 }
 function layoutFuellen(html, d) {
-  const e = d.e, eur = (n) => (n == null ? '' : Number(n).toLocaleString('de-DE') + ' €'), mn = e.monatsname || '';
-  const [jj, mm] = String(e.monat || '').split('-'), bis = jj ? `${new Date(jj, mm, 0).getDate()}.${mm}.${jj}` : '';
+  const e = d.e, eur = (n) => (n == null ? '' : Number(n).toLocaleString('de-DE') + ' €'), mn = (e.monatsname || '').replace(' 2099', '');
+  const [jj, mm] = String(e.monat || '').split('-'), jahr = jj === '2099' ? '' : jj;
+  const bis = jj ? `${(e.gueltigBis || '').slice(8) || new Date(jj, mm, 0).getDate()}.${mm}.${jahr}` : '';
   const werte = { modell: e.modell, preis: eur(e.angebotspreis), uvp: eur(e.uvp), ersparnis: eur(e.ersparnis), usp1: e.usps?.[0], usp2: e.usps?.[1], usp3: e.usps?.[2],
-    monat: mn.split(' ')[0], bis, monatnr: mm || '', monatgross: mn.split(' ')[0].toUpperCase(), nurim: 'Nur im ' + mn,
+    monat: mn.split(' ')[0], bis, monatnr: mm || '', monatgross: mn.split(' ')[0].toUpperCase(), nurim: e.gueltigBis ? 'Nur bis ' + bis : 'Nur im ' + mn,
     siegel: 'HÜTTL DES MONATS · ' + mn.toUpperCase() + ' · ', kurz: (e.usps || []).filter(Boolean).join(' · ') };
   const doc = new DOMParser().parseFromString('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"></head><body style="margin:0">' + html.replace(/<script[^>]*hdm\.js[^>]*><\/script>/g, '') + '</body></html>', 'text/html');
   doc.querySelectorAll('[data-hdm-block]').forEach((blk) => {
@@ -615,6 +617,7 @@ $('lay-handy').onclick = () => { LAY_HANDY = !LAY_HANDY; layoutZeigen(); };
 
 function zeichne() {
   zeichneMonate();
+  bisListe();
   try { zeichneMotivator(); } catch {}
   // bei mehreren Einträgen für denselben Monat: den neuesten mit Vorschau nehmen, sonst den neuesten
   const passend = ISSUES.filter((x) => x.title.includes(MONAT)).sort((a, b) => b.number - a.number);
@@ -655,12 +658,21 @@ function zeichne() {
 }
 
 // ---------- Aktionen ----------
+// Enddatum zur Auswahl: Standard ist der letzte Tag des Monats (Schaltjahre berücksichtigt)
+function bisListe() {
+  const [j, m] = MONAT.split('-').map(Number), ende = new Date(j, m, 0).getDate(), mm = String(m).padStart(2, '0');
+  const tage = Array.from({ length: ende - 1 }, (_, i) => String(ende - 1 - i).padStart(2, '0'));
+  const liste = (leer) => `<option value="${leer}">Monatsende (${ende}.${mm}.)</option>` + tage.map((t) => `<option value="${t}.${mm}.">${t}.${mm}.</option>`).join('');
+  if ($('gb').dataset.monat !== MONAT) { $('gb').innerHTML = liste(''); $('abis').innerHTML = liste('monatsende'); $('gb').dataset.monat = MONAT; }
+}
+$('aw').onchange = () => { bisListe(); const b = $('aw').value === 'bis'; $('abis').hidden = !b; $('awert').hidden = b; };
+$('gb').closest('details').addEventListener('toggle', bisListe);
 $('eintragen').onclick = async () => {
   const link = $('link').value.trim();
   if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte den Link aus der Fahrzeugbörse einfügen: caravan-huettl.de/verkauf/fahrzeuge → Fahrzeug öffnen → Adresse kopieren (…/verkauf/fahrzeuge/f/12345).</div>'; return; }
   const v = (id) => $(id).value.trim() || '_No response_';
   if (AKT && !await frage(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
-  const body = `### Monat\n\n${mFormular(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Eingetragen von\n\n${ROLLE}`;
+  const body = `### Monat\n\n${mFormular(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Gültig bis (optional)\n\n${v('gb')}\n\n### Eingetragen von\n\n${ROLLE}`;
   $('eintragen').disabled = true;
   try {
     await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
@@ -691,7 +703,7 @@ $('b-ueber').onclick = async () => {
   $('neumeldung').innerHTML = '<div class="fehler">⚠️ Keine Rückmeldung zum Überschreiben – bitte die Seite neu laden und nochmal versuchen.</div>';
 };
 $('b-aendern').onclick = async () => {
-  const was = $('aw').value, wert = $('awert').value.trim();
+  const was = $('aw').value, wert = (was === 'bis' ? $('abis') : $('awert')).value.trim();
   if (!wert) return;
   const name = $('aw').selectedOptions[0].textContent;
   const text = istTest(MONAT) ? `${name} auf „${wert}“ ändern? (Test – nichts geht auf die Website.)` : AKT.frei
@@ -699,7 +711,7 @@ $('b-aendern').onclick = async () => {
     : `${name} auf „${wert}“ ändern?\n\nDein Wert ersetzt den Wert aus dem Inserat. Die Änderung wird mit Datum, Uhrzeit und deinem Zugang protokolliert.`;
   if (!await frage(text)) return;
   if (AKT.frei && !istTest(MONAT) && !await frage('Bist du sicher? Die Änderung ist sofort für alle Besucher sichtbar.')) return;
-  kommentieren(was.startsWith('vorteil') ? `${was}: ${wert}` : `${was}: ${wert.replace(/[^0-9]/g, '')}`);
+  kommentieren(was.startsWith('vorteil') || was === 'bis' ? `${was}: ${wert}` : `${was}: ${wert.replace(/[^0-9]/g, '')}`);
   $('awert').value = '';
 };
 
@@ -1312,6 +1324,16 @@ const resetCode = /^#reset=([0-9a-f]{64})$/.exec(location.hash)?.[1], einCode = 
 if (resetCode) resetSeite(resetCode);
 else if (einCode) resetSeite(einCode, 'einladung');
 else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF, KLAR, POSTTOKEN } = JSON.parse(gemerkt)); KLAR = KLAR || TOKEN; start(); }
+</script>
+<script>
+// Auge in jedem Passwortfeld: nur die eigene Eingabe anzeigen/verbergen
+document.querySelectorAll('input[type="password"]').forEach((f) => {
+  const h = document.createElement('span'), a = document.createElement('button');
+  h.style.cssText = 'display:block;position:relative'; f.before(h); h.append(f, a); f.style.paddingRight = '52px';
+  a.type = 'button'; a.textContent = '👁️'; a.setAttribute('aria-label', 'Passwort anzeigen');
+  a.style.cssText = 'position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;min-width:0;height:40px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;opacity:.55';
+  a.onclick = () => { const auf = f.type === 'password'; f.type = auf ? 'text' : 'password'; a.style.opacity = auf ? '1' : '.55'; a.setAttribute('aria-label', auf ? 'Passwort verbergen' : 'Passwort anzeigen'); };
+});
 </script>
 </body>
 </html>
