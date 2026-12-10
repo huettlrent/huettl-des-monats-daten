@@ -361,6 +361,22 @@ header{background:var(--ci-g)!important;-webkit-backdrop-filter:none;backdrop-fi
 #motivator a{color:#fff!important}
 .monate button.akt{background:var(--ci-g);color:#fff}
 .monate button.akt .badge{background:#fff;color:var(--ci-g)}
+
+/* ===== Kacheln mit Farbkopf 12/2026 ===== */
+main>.k:not(#motivator){overflow:hidden}
+main>.k:nth-of-type(3n+1){--akz:var(--ci-g)}main>.k:nth-of-type(3n+2){--akz:var(--ci-p)}main>.k:nth-of-type(3n){--akz:var(--ci-p)}
+main>.k:not(#motivator)>h2:first-child,main>.k:not(#motivator)>div:first-child:has(>h2){margin:-30px -34px 22px!important;padding:20px 34px!important;background:var(--akz);color:#fff!important;border:0!important}
+main>.k:not(#motivator)>div:first-child:has(>h2) h2{color:#fff!important;margin:0!important}
+main>.k:not(#motivator)>div:first-child:has(>h2) label{color:#fff!important}
+main>.k:not(#motivator)>h2:first-child:before,main>.k:not(#motivator)>div:first-child>h2:before{display:none!important}
+main>.k:not(#motivator)>h2 .badge{background:#fff!important;color:var(--akz)!important}
+#admin{--akz:var(--ci-a)!important}
+#zweifaktor,#meinpw{--akz:var(--ci-a)!important}
+h3{color:var(--ci-p)}
+@media(max-width:640px){main>.k:not(#motivator)>h2:first-child,main>.k:not(#motivator)>div:first-child:has(>h2){margin:-22px -18px 18px!important;padding:16px 18px!important}}
+
+#motivator .wunschfrist{margin:0 40px 22px;background:var(--ci-o);color:#fff!important;font-weight:600;border-radius:14px;padding:12px 18px}
+@media(max-width:760px){#motivator .wunschfrist{margin:0 20px 18px}}
 </style>
 </head>
 <body>
@@ -1312,10 +1328,10 @@ async function heroFuellen() {
   const el = $('mot-fz'); if (!el) return;
   let d = null; try { d = await layoutDaten(); } catch {}
   if (!d || d.alt || !d.e) {
-    const m = (typeof AKT !== 'undefined' && AKT) ? mName(AKT) : '';
+    const m = MONAT ? mName(MONAT) : '';
     el.querySelector('img').src = '../teaser-wohnwagen.webp'; el.querySelector('img').alt = ''; el.querySelector('img').classList.add('leer');
     el.querySelector('.fz-titel').textContent = m ? m + ' wartet auf sein Fahrzeug' : 'Noch kein Fahrzeug eingetragen';
-    el.querySelector('.fz-preis').textContent = LESEN ? 'Sobald es eingetragen ist, siehst du es hier.' : 'Inserat-Link einfügen – Bild, Post, Story und Reel entstehen automatisch.';
+    const wft = MONAT ? wunschfristText(MONAT) : ''; el.querySelector('.fz-preis').textContent = wft ? wft : LESEN ? 'Sobald es eingetragen ist, siehst du es hier.' : 'Inserat-Link einfügen – Bild, Post, Story und Reel entstehen automatisch.';
     el.querySelector('.fz-status').innerHTML = LESEN ? '' : '<button class="fz-los" onclick="document.getElementById(\'neu\').scrollIntoView({behavior:\'smooth\'})">Fahrzeug eintragen</button>';
     el.hidden = false; return;
   }
@@ -1326,6 +1342,13 @@ async function heroFuellen() {
   el.querySelector('.fz-preis').innerHTML = e.angebotspreis ? `<b>${esc(eur(e.angebotspreis))}</b>${e.uvp ? ` <s>${esc(eur(e.uvp))}</s>` : ''}` : '';
   el.querySelector('.fz-status').innerHTML = d.ord === 'freigegeben' ? '<span class="fz-chip ok">Freigegeben</span>' : '<span class="fz-chip ent">Entwurf – noch nicht freigegeben</span>';
   el.hidden = false;
+}
+// Interne Wunsch-Fristen (früher als die Sperrfrist): Monat → [Datum ISO, Anzeige]
+const WUNSCHFRIST = { '2027-01': ['2026-12-15', '15.12.2026'] };
+function wunschfristText(m) {
+  const f = WUNSCHFRIST[m]; if (!f) return '';
+  if (new Date().toISOString().slice(0, 10) > f[0]) return '';
+  return `Bitte das Angebot des Monats für ${mName(m)} bis ${f[1]} eintragen.`;
 }
 function zeichneMotivator() {
   const [gruss, wiedersehen] = begruessung(ROLLE || '');
@@ -1353,7 +1376,8 @@ function zeichneMotivator() {
   const bild = huetti(pose, spruch);
   const spezial = bt.heute ? `<div style="margin-top:14px;background:#fff;color:#2A2A2A;border-radius:10px;padding:14px 16px;border:3px solid #FFC20A"><div style="font-size:22px;font-weight:800;color:#2A2A2A!important">${bt.heute[1]} ${esc(bt.heute[2])}</div><div id="ueberraschung" hidden style="margin-top:6px;font-size:17px;color:#2A2A2A!important">${esc(bt.heute[3])}</div><button id="b-ueber" style="margin-top:10px" onclick="document.getElementById('ueberraschung').hidden=false;this.remove();emojiRegen('${bt.heute[4]}')">🎁 Überraschung öffnen</button></div>`
     : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
-  $('motivator').innerHTML = `<div class="fz-hero" id="mot-fz" hidden><div class="fz-kicker">HÜTTL DES MONATS</div><img alt=""><div class="fz-titel"></div><div class="fz-preis"></div><div class="fz-status"></div></div><div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+  const wf = offen && statusVon(offen)[0] !== 'frei' ? wunschfristText(offen) : '';
+  $('motivator').innerHTML = `<div class="fz-hero" id="mot-fz" hidden><div class="fz-kicker">HÜTTL DES MONATS</div><img alt=""><div class="fz-titel"></div><div class="fz-preis"></div><div class="fz-status"></div></div>${wf ? `<div class="wunschfrist">${esc(wf)}</div>` : ''}<div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
     <div><div style="font:800 20px system-ui">${esc(gruss)}</div>${wiedersehen ? `<div style="margin-top:2px;font-weight:700;color:#FFC20A">${esc(wiedersehen)}</div>` : ''}${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `<b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#9a9a94'};border:2px solid rgba(0,0,0,.08);margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
