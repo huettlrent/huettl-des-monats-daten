@@ -903,7 +903,7 @@ $('b-ki').onclick = async () => {
   kommentieren(`ki: ${v}`);
 };
 // ---------- Motivator ----------
-// Motivation des Tages (wechselt täglich, für alle gleich)
+// Motivation (wechselt bei jedem Öffnen, nie zweimal hintereinander gleich)
 const MOTIVATION = [
   'Jedes gute Angebot beginnt mit einem guten Foto – du machst den Unterschied.',
   'Ein Wohnwagen verkauft keine Urlaube. Ihr schon.',
@@ -925,6 +925,45 @@ const MOTIVATION = [
   'Was ihr heute eintragt, sehen morgen Tausende.',
   'Leidenschaft für Caravaning merkt man – auch im Detail.',
   'Ein Monat, ein Fahrzeug, ein Highlight. Ihr schafft das.',
+  'Ihr verkauft nicht nur Fahrzeuge – ihr verkauft Sonnenaufgänge am See.',
+  'Der schönste Satz im Verkauf: „Den nehmen wir!“',
+  'Jedes Fahrzeug hat eine Geschichte. Ihr erzählt sie am besten.',
+  'Fünf Minuten im Dashboard, ein ganzer Monat Sichtbarkeit.',
+  'Wer früh freigibt, hat später frei.',
+  'Ein gutes Angebot ist wie ein guter Stellplatz: schnell vergeben.',
+  'Ihr seid das Gesicht hinter jedem Angebot.',
+  'Heute nichts zu tun? Dann einfach mal stolz sein.',
+  'Erfahrung kann man nicht kaufen – aber man kann sie zeigen.',
+  'Ein zufriedener Kunde erzählt es weiter. Zehn zufriedene Kunden machen einen Ruf.',
+  'Ordnung im Dashboard, Ruhe im Kopf.',
+  'Ein Klick heute spart drei Anrufe morgen.',
+  'Ihr macht aus Prospekten Pläne – und aus Plänen Reisen.',
+  'Gute Laune ist ansteckend. Am besten schon im Reel.',
+  'Wenn die Ampel grün ist, ist der Kaffee doppelt so lecker.',
+  'Das Beste am Verkaufen: Man sieht die Vorfreude in den Augen.',
+  'Jeder Monat ist eine neue Chance für ein Lieblingsfahrzeug.',
+  'Ihr bringt Fernweh in Form.',
+  'Nicht perfekt, aber fertig – und dann wird es perfekt.',
+  'Mutige Angebote werden geteilt. Langweilige gescrollt.',
+  'Hinter jedem Wohnwagen steckt ein Urlaub, der darauf wartet.',
+  'Ihr seid die Profis. Das System macht nur die Fleißarbeit.',
+  'Wer heute plant, rollt morgen entspannt.',
+  'Ein ehrliches „Den würde ich selbst fahren“ ist unbezahlbar.',
+  'Die Saison wird gut. Ihr sorgt dafür.',
+  'Auf die Details kommt es an – und die kennt ihr.',
+  'Tolle Fahrzeuge verdienen tolle Auftritte.',
+  'Heute ein Lächeln, morgen ein Abschluss.',
+  'Mit euch wird aus „mal schauen“ ein „wann können wir abholen?“.',
+  'Der HÜTTL des Monats ist nur so gut wie das Team dahinter. Also richtig gut.',
+  'Einmal durchatmen, einmal eintragen, einmal freuen.',
+  'Ihr macht Camping-Träume greifbar.',
+  'Das nächste Highlight ist nur ein Inserat-Link entfernt.',
+  'Wer Begeisterung verkauft, braucht keinen Druck.',
+  'Kleiner Eintrag, große Wirkung.',
+  'Ein gutes Team erkennt man daran, dass es läuft. Es läuft.',
+  'Heute ist ein guter Tag für gute Nachrichten.',
+  'Ihr seid der Grund, warum Kunden wiederkommen.',
+  'Auch die längste Reise beginnt mit dem ersten Klick.',
 ];
 // Witz des Tages (Camping & Verkauf) – interaktiv mit Pointe
 const WITZE = [
@@ -943,6 +982,30 @@ const WITZE = [
   ['Wie heißt der Lieblingstanz von Campern?', 'Der Rangier-Walzer – zwei vor, drei zurück. 💃'],
   ['Warum nehmen Camper Leitern mit?', 'Weil der Urlaub auf ein neues Level soll. 🪜'],
   ['Was ist das Gegenteil von Fernweh?', 'Der Moment, wenn die Deichsel endlich einrastet. 😌'],
+  ['Warum gehen Wohnwagen nie zum Friseur?', 'Weil sie schon eine Markise haben. 💇'],
+  ['Was ist der Lieblingsfilm von Campern?', '„Herr der Ringe“ – wegen der vielen Heringe. ⛺'],
+  ['Kunde: „Hat der Wohnwagen Klimaanlage?“', 'Verkäufer: „Ja – vier Fenster und einen Nordwind.“ 🌬️'],
+  ['Warum war der Wohnmobil-Fahrer so entspannt?', 'Er hatte sein Zuhause dabei – inklusive Sofa. 🛋️'],
+  ['Wie nennt man einen Wohnwagen, der Witze erzählt?', 'Einen Lach-Anhänger. 😂'],
+  ['Was sagt die Deichsel zur Anhängerkupplung?', '„Ohne dich bin ich nur halb so weit gekommen.“ ❤️'],
+  ['Warum nehmen Camper immer zwei Paar Socken mit?', 'Falls es ein Loch im Zelt gibt. 🧦'],
+  ['Kunde: „Ist der auch für große Leute geeignet?“', 'Verkäufer: „Bei uns ist sogar der Preis klein.“ 😉'],
+  ['Wie heißt der Wohnwagen eines Zauberers?', 'Hokus-Caravan. 🪄'],
+  ['Was macht ein Wohnwagen im Fitnessstudio?', 'Anhänger-Training. 💪'],
+  ['Warum sind Camper so gute Freunde?', 'Sie lassen dich nie im Regen stehen – sie haben ein Vorzelt. ☔'],
+  ['Wie nennt man einen Campingplatz ohne WLAN?', 'Erholung. 📵'],
+  ['Was ist der Unterschied zwischen einem Camper und einem Navi?', 'Das Navi gibt zu, wenn es sich verfahren hat. 🗺️'],
+  ['Warum wollte der Wohnwagen nicht in die Waschanlage?', 'Er war schon aufgeregt genug. 🫧'],
+  ['Kunde: „Wie viel Liter passen in den Wassertank?“', 'Verkäufer: „Genug für drei Kaffee und eine Dusche – oder umgekehrt.“ ☕🚿'],
+  ['Was ist das Lieblingsessen von Wohnwagen?', 'Rad-ieschen. 🥗'],
+  ['Wie nennt man einen schüchternen Camper?', 'Einen Zelt-Einsiedler. 🙈'],
+  ['Warum stehen Wohnwagen so gern am See?', 'Wegen der Spiegel-Selfies. 📸'],
+  ['Was sagt der Campingstuhl zum Camper?', '„Setz dich doch erstmal!“ 🪑'],
+  ['Wie viele Camper braucht man, um ein Vorzelt aufzubauen?', 'Drei: einer baut, zwei wissen es besser. ⛺'],
+  ['Kunde: „Gibt es den auch in Rot?“', 'Verkäufer: „Ja – bei Sonnenuntergang.“ 🌅'],
+  ['Warum hat der Wohnwagen gute Noten?', 'Er hat immer alles mitgenommen. 🎒'],
+  ['Was ist das schnellste am Campingurlaub?', 'Die Zeit bis zum ersten Mückenstich. 🦟'],
+  ['Wie heißt der Wohnwagen-Superheld?', 'Captain Kupplung. 🦸'],
 ];
 // Besondere Tage: Überraschung am Tag selbst, Hinweis am Vortag
 function osterSonntag(j) { const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), t = ((h + l - 7 * m + 114) % 31) + 1; return new Date(j, mo - 1, t); }
@@ -998,7 +1061,7 @@ function huetti(pose, spruch) {
 }
 // Klick auf Hütti: kleiner Freudensprung, danach wieder die normale Bewegung
 function huettiSprung(el) { const k = el.className; el.className = 'hu hu-sprung'; el.addEventListener('animationend', () => { el.className = k; }, { once: true }); }
-const HUETTI_SPRUECHE = ['Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
+const HUETTI_SPRUECHE = ['Schön, dass du da bist!', 'Ich hab dich vermisst!', 'Rollen wir los?', 'Kaffee? Ich hätte Wasser im Tank.', 'Heute schon gelüftet? Ich schon!', 'Ich träume von einem Stellplatz am Meer.', 'Ich bin bereit für den nächsten Monat!', 'Heute schon gelacht? Ich schon!', 'Wer bremst, verliert – außer beim Rangieren.', 'Ich hab Platz für deine Ideen!', 'Freigeben macht glücklich. 😊', 'Ich will auf die Startseite!', 'Nimm mich mit – egal wohin!'];
 const TIPPS = [
   'Vorteile mit Zahlen wirken am stärksten – z. B. „10 Jahre Dichtigkeitsgarantie“.',
   'Je größer die Ersparnis, desto öfter wird das Reel geteilt.',
@@ -1007,17 +1070,44 @@ const TIPPS = [
   'Ein gutes Foto von vorne-schräg mit Deichsel macht den Post am stärksten.',
   'Im Testmodus kann jeder alles gefahrlos ausprobieren.',
 ];
+// Zufällig bei jedem Öffnen, aber nie zweimal hintereinander dasselbe (pro Gerät gemerkt)
+const ZUFALL_JETZT = {}; // einmal pro Seitenaufruf auswählen, damit nichts beim Neuzeichnen springt
+function zufall(liste, schluessel) {
+  if (schluessel in ZUFALL_JETZT) return liste[ZUFALL_JETZT[schluessel]] ?? liste[0];
+  let i, alt = -1;
+  try { alt = Number(localStorage.getItem('hdm-z-' + schluessel) ?? -1); } catch {}
+  do { i = Math.floor(Math.random() * liste.length); } while (liste.length > 1 && i === alt);
+  try { localStorage.setItem('hdm-z-' + schluessel, i); } catch {}
+  ZUFALL_JETZT[schluessel] = i;
+  return liste[i];
+}
+// Begrüßung: wechselt und freut sich über das Wiedersehen
+let BEGRUESSUNG = null;
+function begruessung(name) {
+  if (BEGRUESSUNG) return BEGRUESSUNG;
+  const h = new Date().getHours(), n = name ? ' ' + name : '';
+  let zuletzt = 0; try { zuletzt = Number(localStorage.getItem('hdm-zuletzt') || 0); localStorage.setItem('hdm-zuletzt', Date.now()); } catch {}
+  const tage = zuletzt ? (Date.now() - zuletzt) / 864e5 : null;
+  const tageszeit = h < 5 ? ['Noch wach' + n + '? 🌙', 'Nachtschicht' + n + '? 🦉'] : h < 11 ? ['Guten Morgen' + n + ' ☀️', 'Moin' + n + ' 👋', 'Einen schönen Morgen' + n + ' ☕'] : h < 14 ? ['Mahlzeit' + n + ' 🍽️', 'Hallo' + n + ' 👋', 'Moin' + n + ' 👋'] : h < 18 ? ['Hallo' + n + ' 👋', 'Schönen Nachmittag' + n + ' ☕', 'Hey' + n + ' 👋'] : ['Guten Abend' + n + ' 🌆', 'Feierabend in Sicht' + n + '? 🌅', 'Hallo' + n + ' 👋'];
+  const titel = zufall(tageszeit, 'gruss');
+  const zusatz = tage === null ? 'Willkommen im Dashboard – schön, dass du da bist!'
+    : tage > 14 ? zufall(['Lange nicht gesehen – schön, dass du mal wieder da bist!', 'Da bist du ja wieder! Hütti hat schon gefragt. 🚐', 'Willkommen zurück – wir haben dich vermisst!'], 'zurueck')
+    : tage > 1 ? zufall(['Schön, dass du mal wieder da bist!', 'Willkommen zurück!', 'Schön, dich wiederzusehen!', 'Da bist du ja wieder – super!'], 'wieder')
+    : tage > 0.05 ? zufall(['Schön, dass du wieder reinschaust!', 'Wieder da? Sehr gut!', 'Gleich nochmal vorbeigeschaut – klasse!'], 'heute')
+    : '';
+  return (BEGRUESSUNG = [titel, zusatz]);
+}
 function zeichneMotivator() {
-  const h = new Date().getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : 'Guten Abend';
+  const [gruss, wiedersehen] = begruessung(ROLLE || '');
   const monate = monateListe().filter((m) => !istTest(m));
   let serie = 0; for (const m of monate) { if (statusVon(m)[0] === 'frei') serie++; else break; }
   const offen = monate.find((m) => statusVon(m)[0] !== 'frei');
   const a = offen ? ampel(offen) : null;
-  const tag = Math.floor(Date.now() / 864e5), tipp = TIPPS[tag % TIPPS.length], motivation = MOTIVATION[(tag * 7) % MOTIVATION.length], witz = WITZE[(tag * 3) % WITZE.length];
+  const tag = Math.floor(Date.now() / 864e5), tipp = zufall(TIPPS, 'tipp'), motivation = zufall(MOTIVATION, 'mot'), witz = zufall(WITZE, 'witz');
   const bt = besondererTag();
   // Pose: Ampel geht vor (rot/orange), dann besondere Tage, dann „alles freigegeben“, dann Jahreszeit
   const mon = new Date().getMonth(), farbe = a ? a[0] : '';
-  let pose, spruch = bt.heute ? bt.heute[2] : HUETTI_SPRUECHE[tag % HUETTI_SPRUECHE.length];
+  let pose, spruch = bt.heute ? bt.heute[2] : zufall(HUETTI_SPRUECHE, 'hspruch');
   if (farbe === '#d62828') { pose = 'wecker'; spruch = LESEN ? 'Hier wird es knapp – der nächste Monat ist noch nicht freigegeben.' : 'Schnell! Bitte heute noch eintragen und freigeben!'; }
   else if (farbe === '#f08c00') { pose = 'sorge'; spruch = LESEN ? 'Der nächste Monat sollte bald freigegeben werden.' : 'Nicht vergessen: Die Frist läuft bald ab.'; }
   else if (bt.heute && /Nikolaus|Weihnacht|Advent/.test(bt.heute[2])) pose = 'nikolaus';
@@ -1034,12 +1124,12 @@ function zeichneMotivator() {
   const spezial = bt.heute ? `<div style="margin-top:14px;background:#fff;color:#2A2A2A;border-radius:10px;padding:14px 16px;border:3px solid #FFC20A"><div style="font-size:22px;font-weight:800;color:#2A2A2A!important">${bt.heute[1]} ${esc(bt.heute[2])}</div><div id="ueberraschung" hidden style="margin-top:6px;font-size:17px;color:#2A2A2A!important">${esc(bt.heute[3])}</div><button id="b-ueber" style="margin-top:10px" onclick="document.getElementById('ueberraschung').hidden=false;this.remove();emojiRegen('${bt.heute[4]}')">🎁 Überraschung öffnen</button></div>`
     : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
   $('motivator').innerHTML = `<div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
-    <div><div style="font:800 20px system-ui">${gruss} ${esc(ROLLE || '')} 👋</div>${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
+    <div><div style="font:800 20px system-ui">${esc(gruss)}</div>${wiedersehen ? `<div style="margin-top:2px;font-weight:700;color:#FFC20A">${esc(wiedersehen)}</div>` : ''}${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#fff'};border:2px solid #fff;margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
-  ${spezial}<div style="margin-top:14px;font-size:18px;font-weight:700;font-style:italic;line-height:1.4">✨ „${esc(motivation)}“</div><div style="font-size:12px;opacity:.85;margin-top:2px">Motivation des Tages</div>
-  <div style="margin-top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:12px 14px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9">😄 WITZ DES TAGES</div><div style="font-weight:700;margin-top:4px">${esc(witz[0])}</div><div id="pointe" hidden style="margin-top:6px">${esc(witz[1])}</div><button id="b-pointe" style="margin-top:10px;background:#fff;color:#2A2A2A;min-height:0;padding:8px 14px;font-size:15px" onclick="document.getElementById('pointe').hidden=false;this.remove()">Pointe zeigen 😄</button></div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div></div><div class="mot-bild">${bild}</div></div>`;
+  ${spezial}<div style="margin-top:14px;font-size:18px;font-weight:700;font-style:italic;line-height:1.4">✨ „${esc(motivation)}“</div><div style="font-size:12px;opacity:.85;margin-top:2px">Motivation – jedes Mal eine andere</div>
+  <div style="margin-top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:12px 14px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9">😄 WITZ ZUM REINSCHAUEN</div><div style="font-weight:700;margin-top:4px">${esc(witz[0])}</div><div id="pointe" hidden style="margin-top:6px">${esc(witz[1])}</div><button id="b-pointe" style="margin-top:10px;background:#fff;color:#2A2A2A;min-height:0;padding:8px 14px;font-size:15px" onclick="document.getElementById('pointe').hidden=false;this.remove()">Pointe zeigen 😄</button></div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div></div><div class="mot-bild">${bild}</div></div>`;
 }
 // ---------- Verbesserungsvorschläge ----------
 async function vorschlagIssue() {
