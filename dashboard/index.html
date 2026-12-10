@@ -150,6 +150,58 @@ button.sek{padding:12px 20px}
 .vktext{flex:1;min-width:0}.vktext p{margin:6px 0 0;color:#444;font-size:15px;line-height:1.45}.vkzeile button{flex:0 0 auto;min-width:240px}
 .badge.vk-ja{background:#c62828;color:#fff}.badge.vk-nein{background:#eef6e8;color:#2c6b12}
 @media(max-width:700px){.vkzeile{flex-direction:column;align-items:stretch}.vkzeile button{width:100%;min-width:0}}
+
+/* ===== Neues Design 12/2026: ruhig, klar, ohne Verlauf ===== */
+:root{--ink:#17201a;--text:#2b302c;--mute:#6b706a;--line:#e5e3dd;--bg:#f3f2ee;--card:#fff;--g:#4f9a1f;--g2:#68B42D;--gsoft:#eef5e6;--r:14px}
+body{background:var(--bg);color:var(--text);letter-spacing:-.003em}
+header{background:var(--ink)!important;padding:12px 22px;border-bottom:1px solid #000}
+body.test header{background:repeating-linear-gradient(-45deg,#d96f00 0 18px,#c46400 18px 36px)!important}
+header .marke b{font-weight:700;letter-spacing:-.01em}
+main{max-width:1080px}
+.k{background:var(--card);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 0 rgba(23,32,26,.03)}
+body.test .k{border:1.5px dashed #e07b00}
+h2{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+h3{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+label{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink)}
+input,select,textarea{border:1px solid #d3d1ca;border-radius:10px;background:#fcfcfa;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 4px rgba(104,180,45,.18);background:#fff}
+button{background:var(--g);border-radius:10px;font-weight:600;letter-spacing:-.005em;transition:background .15s,transform .08s}
+button:hover{background:#3f7d18}button:active{transform:translateY(1px)}
+button.sek{background:#fff;color:var(--ink);border:1px solid #cfcdc6}button.sek:hover{background:#f4f3ef;color:var(--ink);border-color:#b9b7b0}
+button.rot{background:#c62828}button.rot:hover{background:#a51f1f}
+#abmelden,#b-hilfe{border:1px solid rgba(255,255,255,.35)!important;border-radius:999px!important}
+.monate{gap:6px}
+.monate button{border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:600}
+.monate button:hover{background:#f4f3ef;color:var(--ink)}
+.monate button.akt{background:var(--ink);border-color:var(--ink);color:#fff}
+.badge{border-radius:999px;font-weight:600}
+.ok,.warn,.fehler{border-left:0;border-radius:10px;border:1px solid transparent}
+.ok{background:#f0f6ea;border-color:#d7e9c6}.warn{background:#fff5ec;border-color:#f6dcc2}.fehler{background:#fdf0f0;border-color:#f2cfcf}
+.vkbox{border:1px solid var(--line);border-radius:12px;background:#fafaf8}
+.verlauf{border-radius:12px;border-color:var(--line)}
+.hint{color:var(--mute)}
+a{color:var(--g)}a:hover{color:#3f7d18}
+#testangebot{border-radius:var(--r)!important}
+/* Begrüßungsbereich */
+#motivator#motivator{background:var(--card)!important;border:1px solid var(--line);padding:30px 32px}
+#motivator#motivator,#motivator#motivator *{color:var(--text)!important}
+#motivator#motivator [style*="font:800 20px"]{font:700 clamp(26px,3.4vw,34px)/1.15 Poppins,system-ui,sans-serif!important;letter-spacing:-.025em;color:var(--ink)!important}
+#motivator#motivator [style*="color:#FFC20A"]{color:var(--g)!important;font-weight:600!important;margin-top:6px!important}
+#motivator#motivator [style*="color:#d8d8d0"]{color:var(--mute)!important}
+#motivator#motivator [style*="rgba(255,255,255"]{background:#f6f5f1!important;border:1px solid var(--line)!important;border-radius:12px!important}
+#motivator#motivator [style*="border:1.5px solid #fff"]{border-color:var(--line)!important}
+#motivator .mot-zitat{margin:22px 0 0;padding:2px 0 2px 18px;border-left:3px solid var(--g2)}
+#motivator .mot-zitat blockquote{margin:0;font-size:20px;line-height:1.4;font-weight:500;letter-spacing:-.01em;color:var(--ink)!important}
+#motivator .mot-zitat figcaption{margin-top:6px;font-size:13px;color:var(--mute)!important}
+#motivator [style*="letter-spacing:.06em"]{font-size:13px!important;letter-spacing:0!important;text-transform:none;color:var(--mute)!important;font-weight:600!important}
+#motivator #b-pointe{background:#fff!important;border:1px solid #cfcdc6!important;border-radius:999px!important;font-weight:600}
+#motivator a{color:var(--g)!important;text-decoration:none!important;font-weight:600}
+#motivator a:hover{text-decoration:underline!important}
+#motivator .mot-bild{background:var(--gsoft);border-radius:16px;padding:18px 14px 14px}
+#motivator .sprechblase{background:#fff;border:1px solid var(--line)}
+#motivator .sprechblase:before{border-bottom-color:#fff}
+#motivator [style*="dashed #fff"]{border-color:var(--line)!important}
+@media(max-width:640px){#motivator#motivator{padding:22px 18px}#motivator .mot-zitat blockquote{font-size:18px}h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -1088,10 +1140,10 @@ function begruessung(name) {
   const h = new Date().getHours(), n = name ? ' ' + name : '', k = name ? ', ' + name : '';
   let zuletzt = 0; try { zuletzt = Number(localStorage.getItem('hdm-zuletzt') || 0); localStorage.setItem('hdm-zuletzt', Date.now()); } catch {}
   const tage = zuletzt ? (Date.now() - zuletzt) / 864e5 : null;
-  const tageszeit = h < 5 ? ['Noch wach' + k + '? 🌙', 'Nachtschicht' + k + '? 🦉'] : h < 11 ? ['Guten Morgen' + n + ' ☀️', 'Moin' + n + ' 👋', 'Einen schönen Morgen' + n + ' ☕'] : h < 14 ? ['Mahlzeit' + n + ' 🍽️', 'Hallo' + n + ' 👋', 'Moin' + n + ' 👋'] : h < 18 ? ['Hallo' + n + ' 👋', 'Schönen Nachmittag' + n + ' ☕', 'Hey' + n + ' 👋'] : ['Guten Abend' + n + ' 🌆', 'Feierabend in Sicht' + k + '? 🌅', 'Hallo' + n + ' 👋'];
+  const tageszeit = h < 5 ? ['Noch wach' + k + '?', 'Nachtschicht' + k + '?'] : h < 11 ? ['Guten Morgen' + n + '', 'Moin' + n + '', 'Einen schönen Morgen' + n + ''] : h < 14 ? ['Mahlzeit' + n + '', 'Hallo' + n + '', 'Moin' + n + ''] : h < 18 ? ['Hallo' + n + '', 'Schönen Nachmittag' + n + '', 'Hey' + n + ''] : ['Guten Abend' + n + '', 'Feierabend in Sicht' + k + '?', 'Hallo' + n + ''];
   const titel = zufall(tageszeit, 'gruss');
   const zusatz = tage === null ? 'Willkommen im Dashboard – schön, dass du da bist!'
-    : tage > 14 ? zufall(['Lange nicht gesehen – schön, dass du mal wieder da bist!', 'Da bist du ja wieder! Hütti hat schon gefragt. 🚐', 'Willkommen zurück – wir haben dich vermisst!'], 'zurueck')
+    : tage > 14 ? zufall(['Lange nicht gesehen – schön, dass du mal wieder da bist!', 'Da bist du ja wieder! Hütti hat schon gefragt.', 'Willkommen zurück – wir haben dich vermisst!'], 'zurueck')
     : tage > 1 ? zufall(['Schön, dass du mal wieder da bist!', 'Willkommen zurück!', 'Schön, dich wiederzusehen!', 'Da bist du ja wieder – super!'], 'wieder')
     : tage > 0.05 ? zufall(['Schön, dass du wieder reinschaust!', 'Wieder da? Sehr gut!', 'Gleich nochmal vorbeigeschaut – klasse!'], 'heute')
     : '';
@@ -1125,11 +1177,11 @@ function zeichneMotivator() {
     : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
   $('motivator').innerHTML = `<div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
     <div><div style="font:800 20px system-ui">${esc(gruss)}</div>${wiedersehen ? `<div style="margin-top:2px;font-weight:700;color:#FFC20A">${esc(wiedersehen)}</div>` : ''}${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
-      <div style="margin-top:4px;color:#d8d8d0">${serie ? `🔥 <b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
+      <div style="margin-top:4px;color:#d8d8d0">${serie ? `<b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#fff'};border:2px solid #fff;margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
   </div>
-  ${spezial}<div style="margin-top:14px;font-size:18px;font-weight:700;font-style:italic;line-height:1.4">✨ „${esc(motivation)}“</div><div style="font-size:12px;opacity:.85;margin-top:2px">Motivation – jedes Mal eine andere</div>
-  <div style="margin-top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:12px 14px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9">😄 WITZ ZUM REINSCHAUEN</div><div style="font-weight:700;margin-top:4px">${esc(witz[0])}</div><div id="pointe" hidden style="margin-top:6px">${esc(witz[1])}</div><button id="b-pointe" style="margin-top:10px;background:#fff;color:#2A2A2A;min-height:0;padding:8px 14px;font-size:15px" onclick="document.getElementById('pointe').hidden=false;this.remove()">Pointe zeigen 😄</button></div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px">💡 <b>Tipp:</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">📖 Einführung nochmal ansehen</a></div></div><div class="mot-bild">${bild}</div></div>`;
+  ${spezial}<figure class="mot-zitat"><blockquote>${esc(motivation)}</blockquote><figcaption>Gedanke für heute</figcaption></figure>
+  <div style="margin-top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:12px 14px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9">Zum Schmunzeln</div><div style="font-weight:700;margin-top:4px">${esc(witz[0])}</div><div id="pointe" hidden style="margin-top:6px">${esc(witz[1])}</div><button id="b-pointe" style="margin-top:10px;background:#fff;color:#2A2A2A;min-height:0;padding:8px 14px;font-size:15px" onclick="document.getElementById('pointe').hidden=false;this.remove()">Pointe zeigen 😄</button></div>${LESEN ? '' : `<div style="margin-top:12px;font-size:14px"><b>Tipp</b> ${esc(tipp)}</div>`}<div style="margin-top:12px"><a href="#" onclick="TS=0;tourZeige();return false" style="color:#fff;font-weight:700;text-decoration:underline">Einführung nochmal ansehen →</a></div></div><div class="mot-bild">${bild}</div></div>`;
 }
 // ---------- Verbesserungsvorschläge ----------
 async function vorschlagIssue() {
