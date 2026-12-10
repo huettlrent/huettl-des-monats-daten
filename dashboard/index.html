@@ -1085,10 +1085,10 @@ function zufall(liste, schluessel) {
 let BEGRUESSUNG = null;
 function begruessung(name) {
   if (BEGRUESSUNG) return BEGRUESSUNG;
-  const h = new Date().getHours(), n = name ? ' ' + name : '';
+  const h = new Date().getHours(), n = name ? ' ' + name : '', k = name ? ', ' + name : '';
   let zuletzt = 0; try { zuletzt = Number(localStorage.getItem('hdm-zuletzt') || 0); localStorage.setItem('hdm-zuletzt', Date.now()); } catch {}
   const tage = zuletzt ? (Date.now() - zuletzt) / 864e5 : null;
-  const tageszeit = h < 5 ? ['Noch wach' + n + '? 🌙', 'Nachtschicht' + n + '? 🦉'] : h < 11 ? ['Guten Morgen' + n + ' ☀️', 'Moin' + n + ' 👋', 'Einen schönen Morgen' + n + ' ☕'] : h < 14 ? ['Mahlzeit' + n + ' 🍽️', 'Hallo' + n + ' 👋', 'Moin' + n + ' 👋'] : h < 18 ? ['Hallo' + n + ' 👋', 'Schönen Nachmittag' + n + ' ☕', 'Hey' + n + ' 👋'] : ['Guten Abend' + n + ' 🌆', 'Feierabend in Sicht' + n + '? 🌅', 'Hallo' + n + ' 👋'];
+  const tageszeit = h < 5 ? ['Noch wach' + k + '? 🌙', 'Nachtschicht' + k + '? 🦉'] : h < 11 ? ['Guten Morgen' + n + ' ☀️', 'Moin' + n + ' 👋', 'Einen schönen Morgen' + n + ' ☕'] : h < 14 ? ['Mahlzeit' + n + ' 🍽️', 'Hallo' + n + ' 👋', 'Moin' + n + ' 👋'] : h < 18 ? ['Hallo' + n + ' 👋', 'Schönen Nachmittag' + n + ' ☕', 'Hey' + n + ' 👋'] : ['Guten Abend' + n + ' 🌆', 'Feierabend in Sicht' + k + '? 🌅', 'Hallo' + n + ' 👋'];
   const titel = zufall(tageszeit, 'gruss');
   const zusatz = tage === null ? 'Willkommen im Dashboard – schön, dass du da bist!'
     : tage > 14 ? zufall(['Lange nicht gesehen – schön, dass du mal wieder da bist!', 'Da bist du ja wieder! Hütti hat schon gefragt. 🚐', 'Willkommen zurück – wir haben dich vermisst!'], 'zurueck')
