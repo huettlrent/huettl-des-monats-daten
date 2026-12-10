@@ -209,6 +209,9 @@ button.sek{padding:12px 20px}
     <h2>Fahrzeug eintragen</h2>
     <label for="link">Link zum Inserat</label>
     <input id="link" placeholder="https://www.caravan-huettl.de/verkauf/fahrzeuge/f/…">
+    <label for="einzel">Ist das Fahrzeug ein Einzelstück? <span style="color:#c62828">*</span> <small style="font-weight:400;text-transform:none;letter-spacing:0">(Pflichtfeld)</small></label>
+    <select id="einzel" required><option value="">– Bitte wählen –</option><option value="ja">Ja – nur 1 Exemplar verfügbar</option><option value="nein">Nein – mehrere verfügbar</option></select>
+    <p class="hint" style="margin-top:4px">Bei „Ja“ steht beim Angebot „Nur 1 Exemplar verfügbar“ (Website, Post, Story, Reel, Caption). Ist es verkauft, endet das Angebot – im selben Monat kann ein neues folgen.</p>
     <div class="warn" style="font-size:14px"><b>Wichtig:</b> Den Link bitte aus der Fahrzeugbörse auf <a href="https://www.caravan-huettl.de/verkauf/fahrzeuge/" target="_blank" rel="noopener">caravan-huettl.de/verkauf/fahrzeuge</a> nehmen: Fahrzeug dort öffnen und die Adresse oben aus dem Browser kopieren. Sie sieht so aus: <code style="word-break:break-all">https://www.caravan-huettl.de/verkauf/fahrzeuge/f/27788768</code></div>
     <p class="hint">Preise, Bild, Logo, Post, Story, Reel und Caption entstehen automatisch.</p>
     <div class="ok" style="font-size:14px">🔄 <b>Live-Spiegel:</b> Angebotspreis, UVP und die 3 Vorteile werden stündlich neu aus dem Inserat übernommen, auch im laufenden Monat und trotz Sperre. Wird das Inserat auf caravan-huettl.de geändert, ändert sich die Website automatisch mit. Werte, die hier selbst festgelegt wurden, bleiben unverändert.</div>
@@ -705,14 +708,15 @@ $('eintragen').onclick = async () => {
   const link = $('link').value.trim();
   if (!/^https:\/\/(www\.)?caravan-huettl\.de\/verkauf\/fahrzeuge\/f\/\d+\/?$/.test(link)) { $('neumeldung').innerHTML = '<div class="fehler">Bitte den Link aus der Fahrzeugbörse einfügen: caravan-huettl.de/verkauf/fahrzeuge → Fahrzeug öffnen → Adresse kopieren (…/verkauf/fahrzeuge/f/12345).</div>'; return; }
   const v = (id) => $(id).value.trim() || '_No response_';
+  if (!$('einzel').value) { $('neumeldung').innerHTML = '<div class="fehler">Bitte angeben, ob das Fahrzeug ein Einzelstück ist (Pflichtfeld).</div>'; $('einzel').focus(); return; }
   if (AKT && !await frage(`Für ${mName(MONAT)} ist schon ein Fahrzeug eingetragen. Trotzdem eintragen? (Es wird erst nach doppelter Bestätigung ersetzt.)`)) return;
-  const body = `### Monat\n\n${mFormular(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Gültig bis (optional)\n\n${v('gb')}\n\n### Eingetragen von\n\n${ROLLE}`;
+  const body = `### Monat\n\n${mFormular(MONAT)}\n\n### Link zum Inserat\n\n${link}\n\n### Einzelstück\n\n${$('einzel').value === 'ja' ? 'Ja' : 'Nein'}\n\n### Vorteil 1 (optional)\n\n${v('u1')}\n\n### Vorteil 2 (optional)\n\n${v('u2')}\n\n### Vorteil 3 (optional)\n\n${v('u3')}\n\n### Angebotspreis (optional)\n\n${v('p1')}\n\n### UVP (optional)\n\n${v('p2')}\n\n### Gültig bis (optional)\n\n${v('gb')}\n\n### Eingetragen von\n\n${ROLLE}`;
   $('eintragen').disabled = true;
   try {
     await gh('/issues', { method: 'POST', body: JSON.stringify({ title: `HÜTTL des Monats ${MONAT}`, body, labels: [LABEL] }) });
     uhrStart(11, MONAT);
     $('neumeldung').innerHTML = '<div class="ok">✓ Eingetragen. Die Vorschau erscheint in ca. 11 Minuten unten unter „Verlauf &amp; Vorschau“. Lass das Dashboard offen (es darf im Hintergrund sein) – wenn es fertig ist, gibt es einen Ton und eine grüne Meldung.</div>';
-    ['link', 'u1', 'u2', 'u3', 'p1', 'p2'].forEach((id) => ($(id).value = ''));
+    ['link', 'einzel', 'u1', 'u2', 'u3', 'p1', 'p2'].forEach((id) => ($(id).value = ''));
     setTimeout(() => lade(true), 4000);
   } catch (e) { $('neumeldung').innerHTML = `<div class="fehler">${e.message}</div>`; }
   $('eintragen').disabled = false;
