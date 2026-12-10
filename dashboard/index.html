@@ -758,7 +758,7 @@ function statusVon(m) {
 function ampel(m) {
   if (istTest(m)) return null;
   if (statusVon(m)[0] === 'frei') return ['#2e9d2e', 'Alles im Lot – freigegeben'];
-  const [y, mo] = m.split('-').map(Number), ablauf = new Date(y, mo - 1, 1 - 8, 23, 59);
+  const [y, mo] = m.split('-').map(Number), wf = WUNSCHFRIST[m], ablauf = wf ? new Date(wf[0] + 'T23:59:00') : new Date(y, mo - 1, 1 - 8, 23, 59);
   const tage = Math.ceil((ablauf - new Date()) / 864e5);
   if (tage <= 2) return ['#d62828', tage < 0 ? 'Abgelaufen – nicht freigegeben' : `Dringend – noch ${Math.max(tage, 0)} Tag(e) bis Ablauf`];
   if (tage <= 5) return ['#f08c00', `Achtung – noch ${tage} Tage bis Ablauf`];
@@ -879,7 +879,7 @@ function zeichne() {
   const neuester = passend.find((x) => x.kommentare.some((c) => c.user?.type === 'Bot'));
   const mitVorschau = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || '')));
   AKT = (neuester && (!mitVorschau || neuester.number >= mitVorschau.number) ? neuester : mitVorschau) || passend[0] || null;
-  $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : (WUNSCHFRIST[MONAT] ? `Ausgewählt: ${mName(MONAT)} – bitte bis ${WUNSCHFRIST[MONAT][1]} eintragen und freigeben.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`);
+  $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : (WUNSCHFRIST[MONAT] ? `Ausgewählt: ${mName(MONAT)} – bitte bis ${WUNSCHFRIST[MONAT][1]} (23:59 Uhr) eintragen und freigeben. Ab dem Folgetag ist der Monat gesperrt.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`);
   $('detail').hidden = !AKT;
   if (!AKT) { VORSCHAU_URL = null; layoutsLaden(); return; }
   $('dtitel').textContent = mName(MONAT);
