@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="de">
 <head>
-<style id="anti-clickjack">html{display:none!important}</style><script>if(self===top){document.getElementById('anti-clickjack').remove();}else{top.location=self.location;}</script>
+<style id="anti-clickjack">html{display:none!important}.vkbox{border:2px solid #e3e3dc;border-radius:8px;padding:16px 18px;margin:18px 0;background:#fbfbf8}.vkbox h3{margin:0 0 6px}
+.vkzeile{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid #e9e9e3}.vkzeile:first-of-type{border-top:0}
+.vktext{flex:1;min-width:0}.vktext p{margin:6px 0 0;color:#444;font-size:15px;line-height:1.45}.vkzeile button{flex:0 0 auto;min-width:240px}
+.badge.vk-ja{background:#c62828;color:#fff}.badge.vk-nein{background:#eef6e8;color:#2c6b12}
+@media(max-width:700px){.vkzeile{flex-direction:column;align-items:stretch}.vkzeile button{width:100%;min-width:0}}
+</style><script>if(self===top){document.getElementById('anti-clickjack').remove();}else{top.location=self.location;}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -237,11 +242,19 @@ button.sek{padding:12px 20px}
       <button class="sek" id="b-zurueck">Freigabe zurückziehen</button>
       <button class="rot" id="b-ueber" hidden>Überschreiben …</button>
     </div>
-    <div class="leiste" id="vknoepfe">
-      <button class="rot" id="b-verkauft">Als verkauft markieren</button>
-      <button class="sek" id="b-einzel">Einzelstück: Nein</button>
+    <div class="vkbox">
+      <h3>🏷️ Verkauf &amp; Verfügbarkeit</h3>
+      <div class="vkzeile">
+        <div class="vktext"><b>Fahrzeug verkauft?</b> <span class="badge" id="vk-stand">Noch zu haben</span>
+          <p>Ein Klick genügt: Post, Story, Reel und Website bekommen das rote Siegel <b>„VERKAUFT“</b> mit dem Hinweis <b>„Neues Fahrzeug folgt“</b>. Auf der Website fährt das Fahrzeug weg. Danach könnt ihr im selben Monat ein neues Fahrzeug eintragen – auch wenn der Monat gesperrt ist. Ein Fehlklick lässt sich zurücknehmen.</p></div>
+        <button class="rot" id="b-verkauft">Als verkauft markieren</button>
+      </div>
+      <div class="vkzeile">
+        <div class="vktext"><b>Nur ein Exemplar da?</b> <span class="badge" id="ez-stand">Nein</span>
+          <p>Steht dann direkt beim Angebot: <b>„Nur 1 Exemplar verfügbar“</b> – auf der Website, auf Post, Story, Reel und in der Caption.</p></div>
+        <button class="sek" id="b-einzel">Als Einzelstück markieren</button>
+      </div>
     </div>
-    <p class="hint" id="vkhinweis">Verkauft: Post, Story, Reel und Website bekommen das Siegel „VERKAUFT – Neues Fahrzeug folgt“. Danach kann im selben Monat ein neues Fahrzeug eingetragen werden. Einzelstück: „Nur 1 Exemplar verfügbar“ steht beim Angebot.</p>
     <div class="schreib">
     <h3>Vorteile, Preis oder Enddatum ändern</h3>
     <div class="zwei">
@@ -650,9 +663,11 @@ function zeichne() {
   VERKAUFT = /Als VERKAUFT markiert/.test(vkT);
   const ezT = texte.filter((t) => /Als Einzelstück markiert|Einzelstück-Hinweis entfernt|Bestätigt – das Fahrzeug wird ersetzt/.test(t)).pop() || '';
   EINZEL = /Als Einzelstück markiert/.test(ezT);
-  $('b-verkauft').textContent = VERKAUFT ? 'Verkauft zurücknehmen' : 'Als verkauft markieren';
+  $('b-verkauft').textContent = VERKAUFT ? '↩️ Verkauft zurücknehmen' : '🏷️ Als verkauft markieren';
   $('b-verkauft').className = VERKAUFT ? 'sek' : 'rot';
-  $('b-einzel').textContent = 'Einzelstück: ' + (EINZEL ? 'Ja' : 'Nein');
+  $('vk-stand').textContent = VERKAUFT ? 'VERKAUFT' : 'Noch zu haben'; $('vk-stand').className = 'badge ' + (VERKAUFT ? 'vk-ja' : 'vk-nein');
+  $('b-einzel').textContent = EINZEL ? 'Hinweis entfernen' : 'Als Einzelstück markieren';
+  $('ez-stand').textContent = EINZEL ? 'Ja – Einzelstück' : 'Nein'; $('ez-stand').className = 'badge ' + (EINZEL ? 'vk-ja' : 'vk-nein');
   const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
   const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
   VORSCHAU_URL = fin || vor || null; VORSCHAU_FINAL = !!fin; layoutsLaden();
