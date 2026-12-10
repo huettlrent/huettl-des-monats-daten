@@ -624,6 +624,7 @@ function frage(text, feld = false, vorgabe = '') {
 }
 const eingabe = (text, vorgabe = '') => frage(text, true, vorgabe);
 const NAMEN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WUNSCHFRIST = { '2027-01': ['2026-12-15', '15.12.2026'] };
 let TESTZUGANG = false, ZF = false, ROLLENKEY = null, LESEN = false, TOKEN = null, ROLLE = null, MONAT = null, ISSUES = [], AKT = null, TIMER = null;
 const $ = (id) => document.getElementById(id);
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -878,7 +879,7 @@ function zeichne() {
   const neuester = passend.find((x) => x.kommentare.some((c) => c.user?.type === 'Bot'));
   const mitVorschau = passend.find((x) => x.kommentare.some((c) => /Vorschau: HÜTTL des Monats/.test(c.body || '')));
   AKT = (neuester && (!mitVorschau || neuester.number >= mitVorschau.number) ? neuester : mitVorschau) || passend[0] || null;
-  $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`;
+  $('fristinfo').textContent = istTest(MONAT) ? `Ausgewählt: ${mName(MONAT)} – Testbereich, keine Frist und keine Sperre.` : (WUNSCHFRIST[MONAT] ? `Ausgewählt: ${mName(MONAT)} – bitte bis ${WUNSCHFRIST[MONAT][1]} eintragen und freigeben.` : `Ausgewählt: ${mName(MONAT)} – bitte spätestens 8 Tage vor Monatsbeginn (23:59 Uhr) eintragen und freigeben. Ab 7 Tagen vorher ist der Monat gesperrt.`);
   $('detail').hidden = !AKT;
   if (!AKT) { VORSCHAU_URL = null; layoutsLaden(); return; }
   $('dtitel').textContent = mName(MONAT);
@@ -1344,7 +1345,6 @@ async function heroFuellen() {
   el.hidden = false;
 }
 // Interne Wunsch-Fristen (früher als die Sperrfrist): Monat → [Datum ISO, Anzeige]
-const WUNSCHFRIST = { '2027-01': ['2026-12-15', '15.12.2026'] };
 function wunschfristText(m) {
   const f = WUNSCHFRIST[m]; if (!f) return '';
   if (new Date().toISOString().slice(0, 10) > f[0]) return '';
