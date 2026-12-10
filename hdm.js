@@ -13,6 +13,16 @@
       .formatToParts(new Date()).forEach(function (p) { t[p.type] = p.value; });
     return t.year + '-' + t.month + '-' + t.day + 'T' + t.hour + ':' + t.minute;
   }
+  // Fahrzeuge hüpfen nie: kein Auf und Ab, kein Nachfedern – sie fahren ruhig hinein (gilt für alle Layouts)
+  if (!document.getElementById('hdm-fahren')) {
+    var st = document.createElement('style'); st.id = 'hdm-fahren';
+    st.textContent = '#hdm#hdm .hdm-stage img,#hdm#hdm .hdm-dimg img,#hdm#hdm .hdm-c img:not(.hdm-logo){animation:hdmEin 1.6s cubic-bezier(.2,.7,.3,1) both!important}'
+      + '#hdm#hdm .r-car{animation-name:hdmRc!important}'
+      + '@keyframes hdmEin{from{transform:translateX(70%);opacity:0}to{transform:none;opacity:1}}'
+      + '@keyframes hdmRc{0%{transform:translateX(110%)}12%{transform:none}60%{transform:scale(1.04)}96%{transform:scale(1.06);opacity:1}100%{opacity:0}}'
+      + '@media(prefers-reduced-motion:reduce){#hdm#hdm .hdm-stage img,#hdm#hdm .hdm-dimg img,#hdm#hdm .hdm-c img,#hdm#hdm .r-car{animation:none!important}}';
+    document.head.appendChild(st);
+  }
   fetch(basis + 'plan.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
     var jetzt = jetztBerlin(), d = null;
     (p && p.eintraege || []).forEach(function (e) { if (e.ab <= jetzt && jetzt < e.endet) d = e; });
@@ -42,6 +52,27 @@
         var k = x.closest('small');
         if (k && /^Angebotspreis/.test(k.textContent)) { k.textContent = 'Angebotspreis'; return; }
         (k || x.closest('s') || x).style.display = 'none';
+      });
+      // Einzelstück: Hinweis direkt beim Angebot (unter dem Preis)
+      if (d.einzelstueck) b.querySelectorAll('.hdm-price').forEach(function (pr) {
+        var h = document.createElement('div'); h.className = 'hdm-einzel'; h.textContent = 'Nur 1 Exemplar verf\u00fcgbar';
+        h.style.cssText = 'display:table;margin:-10px 0 18px;background:#FFC20A;color:#111;font:800 13px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:3px';
+        pr.parentNode.insertBefore(h, pr.nextSibling);
+      });
+      // Verkauft: Siegel über dem Fahrzeugbild, darunter „Neues Fahrzeug folgt“
+      if (d.verkauft) b.querySelectorAll('img[data-hdm="bild"]').forEach(function (img) {
+        var f = img.parentNode; if (getComputedStyle(f).position === 'static') f.style.position = 'relative';
+        var s = document.createElement('div'); s.className = 'hdm-verkauft'; s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Verkauft. Neues Fahrzeug folgt');
+        s.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center';
+        s.innerHTML = '<b style="display:block;background:#d61f26;color:#fff;font:900 clamp(30px,6vw,72px)/1 system-ui;letter-spacing:.06em;padding:.14em .32em .1em;border:.08em solid #fff;outline:.05em solid #d61f26;transform:rotate(-8deg);box-shadow:0 14px 36px rgba(0,0,0,.5);white-space:nowrap">VERKAUFT</b>'
+          + '<span style="display:block;margin-top:14px;background:#FFC20A;color:#111;font:900 clamp(13px,1.6vw,18px)/1 system-ui;letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap">Neues Fahrzeug folgt</span>';
+        f.appendChild(s);
+        // Verkauft: das Fahrzeug fährt einmal nach links weg, Siegel und Hinweis bleiben stehen
+        if (img.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          f.style.setProperty('overflow', 'hidden', 'important');
+          img.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-130%)', opacity: 0 }],
+            { duration: 2600, delay: 1800, easing: 'cubic-bezier(.55,0,.85,.35)', fill: 'forwards' });
+        }
       });
       if (d.kiErzeugt) { var ki = document.createElement('small'); ki.textContent = 'KI-generiert' + (d.kiArt ? ': ' + d.kiArt : ''); ki.className = 'hdm-ki'; b.appendChild(ki); }
       b.hidden = false;

@@ -237,6 +237,11 @@ button.sek{padding:12px 20px}
       <button class="sek" id="b-zurueck">Freigabe zurückziehen</button>
       <button class="rot" id="b-ueber" hidden>Überschreiben …</button>
     </div>
+    <div class="leiste" id="vknoepfe">
+      <button class="rot" id="b-verkauft">Als verkauft markieren</button>
+      <button class="sek" id="b-einzel">Einzelstück: Nein</button>
+    </div>
+    <p class="hint" id="vkhinweis">Verkauft: Post, Story, Reel und Website bekommen das Siegel „VERKAUFT – Neues Fahrzeug folgt“. Danach kann im selben Monat ein neues Fahrzeug eingetragen werden. Einzelstück: „Nur 1 Exemplar verfügbar“ steht beim Angebot.</p>
     <div class="schreib">
     <h3>Vorteile, Preis oder Enddatum ändern</h3>
     <div class="zwei">
@@ -640,11 +645,20 @@ function zeichne() {
   const texte = AKT.kommentare.map((c) => c.body || ''), letzte = texte[texte.length - 1] || '';
   const konflikt = texte.some((t) => t.includes('schon ein Fahrzeug eingetragen')) && !texte.some((t) => t.includes('Bestätigt – das Fahrzeug wird ersetzt'));
   $('b-ueber').hidden = !konflikt;
+  // Verkauft / Einzelstück: Stand aus der letzten Antwort der Automatik
+  const vkT = texte.filter((t) => /Als VERKAUFT markiert|Verkauft-Markierung zurückgenommen|Bestätigt – das Fahrzeug wird ersetzt/.test(t)).pop() || '';
+  VERKAUFT = /Als VERKAUFT markiert/.test(vkT);
+  const ezT = texte.filter((t) => /Als Einzelstück markiert|Einzelstück-Hinweis entfernt|Bestätigt – das Fahrzeug wird ersetzt/.test(t)).pop() || '';
+  EINZEL = /Als Einzelstück markiert/.test(ezT);
+  $('b-verkauft').textContent = VERKAUFT ? 'Verkauft zurücknehmen' : 'Als verkauft markieren';
+  $('b-verkauft').className = VERKAUFT ? 'sek' : 'rot';
+  $('b-einzel').textContent = 'Einzelstück: ' + (EINZEL ? 'Ja' : 'Nein');
   const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
   const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
   VORSCHAU_URL = fin || vor || null; VORSCHAU_FINAL = !!fin; layoutsLaden();
   const gesperrt = /ist gesperrt/.test(texte.join(' ')) && /ist gesperrt/.test(letzte);
   ['b-frei','b-neu','b-zurueck','b-ueber'].forEach((id) => ($(id).disabled = gesperrt));
+  $('b-verkauft').disabled = $('b-einzel').disabled = gesperrt && !AKT.frei;
   $('b-aendern').disabled = gesperrt && !AKT.frei; // Preis/Vorteile: bei freigegebenem Monat auch während der Sperre (geht sofort live)
   const arbeitet = AKT.kommentare.length && /neu eingelesen|wird ersetzt|Bestätigt/.test(letzte);
   $('dstatus').innerHTML =
@@ -690,6 +704,14 @@ $('eintragen').onclick = async () => {
 };
 $('b-frei').onclick = async () => await frage(istTest(MONAT) ? `${mName(MONAT)} freigeben? (Test – erscheint nicht auf der Website.)` : `${mName(MONAT)} freigeben? Dann geht es am 01. automatisch live.`) && kommentieren('freigeben');
 $('b-neu').onclick = () => kommentieren('neu');
+let VERKAUFT = false, EINZEL = false;
+$('b-verkauft').onclick = async () => {
+  if (VERKAUFT) { if (await frage('Verkauft-Markierung zurücknehmen? Das Siegel verschwindet von Bildern und Website.')) kommentieren('verkauft: nein'); return; }
+  if (await frage(`${AKT ? mName(MONAT) : ''}: Fahrzeug als VERKAUFT markieren? Auf Post, Story, Reel und Website erscheint das Siegel „VERKAUFT – Neues Fahrzeug folgt“.`)) kommentieren('verkauft');
+};
+$('b-einzel').onclick = async () => {
+  if (await frage(EINZEL ? 'Hinweis „Nur 1 Exemplar verfügbar“ entfernen?' : 'Als Einzelstück markieren? Beim Angebot steht dann „Nur 1 Exemplar verfügbar“.')) kommentieren(EINZEL ? 'einzelstück: nein' : 'einzelstück');
+};
 $('b-zurueck').onclick = async () => await frage('Freigabe wirklich zurückziehen?') && kommentieren('zurückziehen');
 $('b-ueber').onclick = async () => {
   if (!await frage('Das bisherige Fahrzeug für diesen Monat wird ersetzt. Fortfahren?')) return;
