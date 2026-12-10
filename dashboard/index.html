@@ -315,9 +315,12 @@ button{background:var(--ci-g)}button:hover{background:var(--ci-gd)}
 main>.k:nth-of-type(4n+1){--akz:var(--ci-p)}main>.k:nth-of-type(4n+2){--akz:var(--ci-g)}main>.k:nth-of-type(4n+3){--akz:var(--ci-o)}main>.k:nth-of-type(4n){--akz:var(--ci-p)}
 a,.kal-abo{color:var(--ci-p)}
 .warn{box-shadow:inset 4px 0 0 var(--ci-o)}.ok{box-shadow:inset 4px 0 0 var(--ci-p)}
-#motivator#motivator{background:var(--ci-a)!important;box-shadow:0 24px 60px rgba(0,0,0,.18);padding:0 0 34px;overflow:hidden}
+#motivator#motivator{background:var(--ci-a)!important;box-shadow:0 24px 60px rgba(0,0,0,.18);padding:34px 0;overflow:hidden}
+#motivator .fz-hero:not([hidden]){margin-top:-34px}
+#motivator .fz-hero img.leer{opacity:.35;filter:grayscale(1)}
+#motivator#motivator .fz-los{background:var(--ci-g)!important;color:#fff!important;padding:12px 28px}
 #motivator .mot-raster{padding:0 40px}
-#motivator .fz-hero{text-align:center;padding:30px 30px 26px;margin-bottom:28px;background:radial-gradient(120% 90% at 50% 100%,#3a3a3a 0%,#2A2A2A 60%);border-bottom:1px solid rgba(255,255,255,.08)}
+#motivator .fz-hero{text-align:center;padding:30px 30px 26px;margin:0 0 28px;background:radial-gradient(120% 90% at 50% 100%,#3a3a3a 0%,#2A2A2A 60%);border-bottom:1px solid rgba(255,255,255,.08)}
 #motivator .fz-kicker{font-size:12px;letter-spacing:.18em;font-weight:600;color:var(--ci-g)!important}
 #motivator .fz-hero img{display:block;width:100%;max-width:620px;max-height:340px;object-fit:contain;margin:14px auto 10px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
 #motivator .fz-titel{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.025em}
@@ -1286,7 +1289,15 @@ function begruessung(name) {
 async function heroFuellen() {
   const el = $('mot-fz'); if (!el) return;
   let d = null; try { d = await layoutDaten(); } catch {}
-  if (!d || d.alt || !d.e) { el.hidden = true; return; }
+  if (!d || d.alt || !d.e) {
+    const m = (typeof AKT !== 'undefined' && AKT) ? mName(AKT) : '';
+    el.querySelector('img').src = '../teaser-wohnwagen.webp'; el.querySelector('img').alt = ''; el.querySelector('img').classList.add('leer');
+    el.querySelector('.fz-titel').textContent = m ? m + ' wartet auf sein Fahrzeug' : 'Noch kein Fahrzeug eingetragen';
+    el.querySelector('.fz-preis').textContent = LESEN ? 'Sobald es eingetragen ist, siehst du es hier.' : 'Inserat-Link einfügen – Bild, Post, Story und Reel entstehen automatisch.';
+    el.querySelector('.fz-status').innerHTML = LESEN ? '' : '<button class="fz-los" onclick="document.getElementById(\'neu\').scrollIntoView({behavior:\'smooth\'})">Fahrzeug eintragen</button>';
+    el.hidden = false; return;
+  }
+  el.querySelector('img').classList.remove('leer');
   const e = d.e, eur = (n) => (n == null ? '' : Number(n).toLocaleString('de-DE') + ' €');
   el.querySelector('img').src = d.bild; el.querySelector('img').alt = e.modell || '';
   el.querySelector('.fz-titel').textContent = [e.marke, e.modell].filter(Boolean).join(' ') + (e.monatsname ? ' · ' + String(e.monatsname).replace(' 2099', '') : '');
