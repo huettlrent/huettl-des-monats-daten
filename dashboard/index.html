@@ -382,7 +382,7 @@ h3{color:var(--ci-p)}
 </head>
 <body>
 <div id="testband">🧪 TESTMODUS – hier geht nichts auf die Website · <span style="text-decoration:underline;cursor:pointer" onclick="document.getElementById('testmodus').click()">Testmodus beenden</span></div>
-<header><div class="marke"><img src="../logos/huettlrent-weiss.png" alt="HÜTTL Caravaning"><div><b>HÜTTL des Monats</b><span> · Dashboard</span></div></div><div style="display:flex;align-items:center;gap:12px"><button id="b-app" hidden style="border:0!important;background:rgba(255,255,255,.18)!important;font-size:13px!important;min-height:32px!important;padding:6px 14px!important;color:#fff!important">App installieren</button><button id="b-hilfe" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff"><b>?</b><span class="lang"> Einführung</span></button><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
+<header><div class="marke"><img src="../logos/huettlrent-weiss.png" alt="HÜTTL Caravaning"><div><b>HÜTTL des Monats</b><span> · Dashboard</span></div></div><div style="display:flex;align-items:center;gap:12px"><button id="b-hilfe" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff"><b>?</b><span class="lang"> Einführung</span></button><small id="wer"></small><button id="abmelden" class="sek" hidden style="padding:7px 12px;font-size:14px;border-color:#fff;background:transparent;color:#fff">Abmelden</button></div></header>
 
 <main id="login" class="login">
   <div class="k" style="padding-top:0;overflow:hidden">
@@ -1761,7 +1761,9 @@ else if (gemerkt) { ({ TOKEN, ROLLE, ADMINKEY, LESEN, ROLLENKEY, TESTZUGANG, ZF,
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 (() => {
-  const b = document.getElementById('b-app'); if (!b) return;
+  const b = document.createElement('button'); b.id = 'b-app'; b.hidden = true; b.textContent = 'App installieren';
+  b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:300;background:#68B42D;color:#fff;border:0;border-radius:999px;padding:12px 20px;font:600 15px -apple-system,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer';
+  document.body.appendChild(b);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return;
   let ev = null;
