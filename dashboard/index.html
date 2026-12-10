@@ -205,6 +205,28 @@ a{color:var(--g)}a:hover{color:#3f7d18}
 #motivator#motivator span[style*="border-radius:50%"]{border-color:rgba(0,0,0,.08)!important}
 .kal-abo{color:var(--g)!important}
 @media(max-width:640px){#motivator#motivator{padding:22px 18px}#motivator .mot-zitat blockquote{font-size:18px}h2{font-size:22px}}
+
+/* ===== Verfeinerung 12/2026 ===== */
+.k>h2:first-child,.k>div:first-child>h2{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin-top:28px}
+.hint{font-size:14.5px}
+.leiste{gap:8px;margin-top:18px}
+button{min-height:44px;padding:11px 20px;font-size:15.5px}
+button.sek{padding:10px 18px}
+input::placeholder,textarea::placeholder{color:#a3a39c}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2317201a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.verlauf{background:#fbfbf9;padding:4px 16px}
+.verlauf .c{padding:14px 0}
+.verlauf .wer{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:none}
+.bilder img{border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(23,32,26,.08)}
+#lay-knoepfe button{border-radius:999px;min-height:38px;padding:7px 14px;font-size:14px}
+#lay-knoepfe button.aktiv{background:var(--ink);border-color:var(--ink)}
+.einzeile{border-bottom-color:var(--line);font-size:15px}
+.vkzeile{border-top-color:var(--line)}
+#lade{border-radius:999px;background:var(--ink);padding:10px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.badge.b-frei{background:#e6f2db;color:#2f6a12}.badge.b-ent{background:#fff3d1;color:#6b5000}.badge.b-leer{background:#efeee9;color:#6b706a}
+.kal-abo{text-decoration:none;font-weight:600}
+@media(max-width:640px){.leiste button{flex:1 1 100%}h3{margin-top:22px}}
 </style>
 </head>
 <body>
@@ -254,8 +276,8 @@ a{color:var(--g)}a:hover{color:#3f7d18}
     <div id="monate" class="monate"></div>
     <p class="hint" id="fristinfo"></p>
     <div class="leiste" style="margin-top:12px">
-      <button class="sek" id="b-kal-monat">📅 Termine dieses Monats in meinen Kalender</button>
-      <a class="kal-abo" href="webcal://huettlrent.github.io/huettl-des-monats-daten/termine.ics" style="align-self:center;font-weight:700">🔔 Alle Termine abonnieren</a>
+      <button class="sek" id="b-kal-monat">Termine dieses Monats in meinen Kalender</button>
+      <a class="kal-abo" href="webcal://huettlrent.github.io/huettl-des-monats-daten/termine.ics" style="align-self:center;font-weight:700">Alle Termine abonnieren</a>
     </div>
     <p class="hint">Abonnieren: aktualisiert sich automatisch (Outlook, iPhone, Mac). Bei Google Kalender: „Andere Kalender → Per URL“ und diese Adresse einfügen: <code style="word-break:break-all">https://huettlrent.github.io/huettl-des-monats-daten/termine.ics</code></p>
   </div>
@@ -285,11 +307,11 @@ a{color:var(--g)}a:hover{color:#3f7d18}
     <h2 id="dtitel"></h2>
     <div id="dstatus"></div>
     <div id="layouts" hidden style="margin:14px 0">
-      <h3 style="margin:0 0 6px">🖥️ So sieht es auf der Website aus</h3>
+      <h3 style="margin:0 0 6px">So sieht es auf der Website aus</h3>
       <p class="hint" style="margin:0 0 8px">Nur für den Admin: alle 4 Layouts mit den Daten dieses Monats. Auf der Website wird am Ende nur das freigeschaltete Layout verwendet.</p>
       <div class="leiste" id="lay-knoepfe" style="margin:0 0 8px">
         <button class="sek" data-lay="a">A · Bühne</button><button class="sek" data-lay="b">B · Siegel</button><button class="sek" data-lay="c">C · Band</button><button class="sek" data-lay="d">D · Preisschild</button>
-        <button class="sek" id="lay-handy">📱 Handy-Ansicht</button>
+        <button class="sek" id="lay-handy">Handy-Ansicht</button>
       </div>
       <div id="lay-info"></div>
       <div id="lay-huelle" style="background:#e9e8e3;border-radius:8px;overflow:hidden;position:relative;height:300px"><iframe id="lay-frame" title="Layout-Vorschau" style="width:1240px;height:600px;border:0;background:#fff;display:block;position:absolute;top:0;left:0;transform-origin:0 0"></iframe></div>
@@ -301,7 +323,7 @@ a{color:var(--g)}a:hover{color:#3f7d18}
       <button class="rot" id="b-ueber" hidden>Überschreiben …</button>
     </div>
     <div class="vkbox">
-      <h3>🏷️ Verkauf &amp; Verfügbarkeit</h3>
+      <h3>Verkauf &amp; Verfügbarkeit</h3>
       <div class="vkzeile">
         <div class="vktext"><b>Fahrzeug verkauft?</b> <span class="badge" id="vk-stand">Noch zu haben</span>
           <p>Ein Klick genügt: Post, Story, Reel und Website bekommen das rote Siegel <b>„VERKAUFT“</b> mit dem Hinweis <b>„Neues Fahrzeug folgt“</b>. Auf der Website fährt das Fahrzeug weg. Danach könnt ihr im selben Monat ein neues Fahrzeug eintragen – auch wenn der Monat gesperrt ist. Ein Fehlklick lässt sich zurücknehmen.</p></div>
@@ -332,7 +354,7 @@ a{color:var(--g)}a:hover{color:#3f7d18}
     <div class="verlauf" id="verlauf"></div>
   </div>
   <div class="k" id="einladen">
-    <h2>👥 Kollegen einladen</h2>
+    <h2>Kollegen einladen</h2>
     <p class="hint">Dein Kollege bekommt eine E-Mail mit einem Link (7 Tage gültig) und legt dort sein <b>eigenes Passwort</b> fest. Änderungen erscheinen dann mit seinem Namen im Protokoll.</p>
     <label for="ein-recht">Rechte</label><select id="ein-recht"><option value="schreiben">Darf eintragen, ändern und freigeben</option><option value="lesen">Nur ansehen (z. B. Geschäftsleitung)</option><option value="test">Nur Testmodus (Test-Zugang)</option></select>
     <div class="zwei"><div><label for="ein-name">Name</label><input id="ein-name" maxlength="40" placeholder="Vorname Nachname"></div><div><label for="ein-mail">E-Mail</label><input id="ein-mail" type="email" placeholder="name@huettlrent.de"></div></div>
@@ -344,14 +366,14 @@ a{color:var(--g)}a:hover{color:#3f7d18}
     <div id="einliste"><p class="hint">Wird geladen …</p></div>
   </div>
   <div class="k" id="vorschlag">
-    <h2>💡 Verbesserungsvorschlag</h2>
+    <h2>Verbesserungsvorschlag</h2>
     <p class="hint">Was könnte besser, einfacher oder schöner sein? Jede Idee hilft – sie geht direkt an Jennmade.</p>
     <textarea id="vtext" rows="4" maxlength="2000" placeholder="Meine Idee …"></textarea>
     <div class="leiste"><button class="sek" id="b-vorschlag">Vorschlag senden</button></div>
     <div id="vmeldung"></div>
   </div>
   <div class="k" id="zweifaktor">
-    <h2>🛡️ Zwei-Faktor-Schutz <span class="badge b-frei">empfohlen</span></h2>
+    <h2>Zwei-Faktor-Schutz <span class="badge b-frei">empfohlen</span></h2>
     <div id="zfstand"></div>
     <p class="hint">Anmeldung dann mit <b>Passwort + Fingerabdruck, Face ID oder Gerätecode</b> (Passkey). Selbst wer dein Passwort kennt, kommt ohne dein Gerät nicht hinein. Funktioniert mit aktuellem Chrome, Edge und Safari (iPhone ab iOS 18). Wichtig: Danach nur noch auf diesem Gerät bzw. über deinen Passwort-Manager mit synchronisierten Passkeys anmelden.</p>
     <label for="zf-pw">Dein Passwort zur Bestätigung</label><input id="zf-pw" type="password" autocomplete="current-password">
@@ -654,7 +676,7 @@ function layoutFuellen(html, d) {
 async function layoutZeigen() {
   const f = $('lay-frame');
   document.querySelectorAll('[data-lay]').forEach((b) => b.classList.toggle('aktiv', b.dataset.lay === LAY));
-  $('lay-handy').textContent = LAY_HANDY ? '🖥️ Desktop-Ansicht' : '📱 Handy-Ansicht';
+  $('lay-handy').textContent = LAY_HANDY ? '🖥️ Desktop-Ansicht' : 'Handy-Ansicht';
   if (!LAY_DATEN) return;
   const html = await (await fetch('../typo3/layout-' + LAY + '.html', { cache: 'no-store' })).text();
   f.onload = () => setTimeout(layoutMassstab, 60);
@@ -1143,7 +1165,7 @@ function begruessung(name) {
   const h = new Date().getHours(), n = name ? ' ' + name : '', k = name ? ', ' + name : '';
   let zuletzt = 0; try { zuletzt = Number(localStorage.getItem('hdm-zuletzt') || 0); localStorage.setItem('hdm-zuletzt', Date.now()); } catch {}
   const tage = zuletzt ? (Date.now() - zuletzt) / 864e5 : null;
-  const tageszeit = h < 5 ? ['Noch wach' + k + '?', 'Nachtschicht' + k + '?'] : h < 11 ? ['Guten Morgen' + n + '', 'Moin' + n + '', 'Einen schönen Morgen' + n + ''] : h < 14 ? ['Mahlzeit' + n + '', 'Hallo' + n + '', 'Moin' + n + ''] : h < 18 ? ['Hallo' + n + '', 'Schönen Nachmittag' + n + '', 'Hey' + n + ''] : ['Guten Abend' + n + '', 'Feierabend in Sicht' + k + '?', 'Hallo' + n + ''];
+  const tageszeit = h < 5 ? ['Noch wach' + k + '?', 'Nachtschicht' + k + '?'] : h < 11 ? ['Guten Morgen' + k, 'Moin' + k, 'Einen schönen Morgen' + k] : h < 14 ? ['Mahlzeit' + k, 'Hallo' + k, 'Moin' + k] : h < 18 ? ['Hallo' + k, 'Schönen Nachmittag' + k, 'Hey' + k] : ['Guten Abend' + k, 'Feierabend in Sicht' + k + '?', 'Hallo' + k];
   const titel = zufall(tageszeit, 'gruss');
   const zusatz = tage === null ? 'Willkommen im Dashboard – schön, dass du da bist!'
     : tage > 14 ? zufall(['Lange nicht gesehen – schön, dass du mal wieder da bist!', 'Da bist du ja wieder! Hütti hat schon gefragt.', 'Willkommen zurück – wir haben dich vermisst!'], 'zurueck')
