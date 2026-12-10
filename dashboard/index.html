@@ -306,6 +306,36 @@ main>.k:nth-of-type(4n+1){--akz:var(--petrol)}main>.k:nth-of-type(4n+2){--akz:va
 button.rot{background:#d93025}
 .kal-abo,a{color:var(--petrol)}
 #lade{background:var(--petrol)}
+
+/* ===== Stil D · HÜTTL-CI 12/2026 ===== */
+:root{--ci-g:#68B42D;--ci-gd:#579a24;--ci-p:#27987F;--ci-o:#FF6600;--ci-a:#2A2A2A;--bg:#f4f4f2}
+body{background:var(--bg)}
+header{background:rgba(42,42,42,.92)!important}
+button{background:var(--ci-g)}button:hover{background:var(--ci-gd)}
+main>.k:nth-of-type(4n+1){--akz:var(--ci-p)}main>.k:nth-of-type(4n+2){--akz:var(--ci-g)}main>.k:nth-of-type(4n+3){--akz:var(--ci-o)}main>.k:nth-of-type(4n){--akz:var(--ci-p)}
+a,.kal-abo{color:var(--ci-p)}
+.warn{box-shadow:inset 4px 0 0 var(--ci-o)}.ok{box-shadow:inset 4px 0 0 var(--ci-p)}
+#motivator#motivator{background:var(--ci-a)!important;box-shadow:0 24px 60px rgba(0,0,0,.18);padding:0 0 34px;overflow:hidden}
+#motivator .mot-raster{padding:0 40px}
+#motivator .fz-hero{text-align:center;padding:30px 30px 26px;margin-bottom:28px;background:radial-gradient(120% 90% at 50% 100%,#3a3a3a 0%,#2A2A2A 60%);border-bottom:1px solid rgba(255,255,255,.08)}
+#motivator .fz-kicker{font-size:12px;letter-spacing:.18em;font-weight:600;color:var(--ci-g)!important}
+#motivator .fz-hero img{display:block;width:100%;max-width:620px;max-height:340px;object-fit:contain;margin:14px auto 10px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+#motivator .fz-titel{font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.025em}
+#motivator .fz-preis{margin-top:6px;font-size:18px}#motivator .fz-preis b{color:var(--ci-g)!important}#motivator .fz-preis s{color:rgba(255,255,255,.5)!important;margin-left:8px}
+#motivator .fz-status{margin-top:14px}
+#motivator .fz-chip{display:inline-block;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+#motivator .fz-chip.ok{background:rgba(39,152,127,.25);color:#7fe0c8!important}
+#motivator .fz-chip.ent{background:rgba(255,102,0,.2);color:#ffb07a!important}
+#motivator#motivator [style*="font:800 20px"]{font-size:clamp(26px,3.2vw,34px)!important}
+#motivator .mot-zitat blockquote:before{background:var(--ci-o)}
+#motivator#motivator [style*="color:#FFC20A"],#motivator#motivator [style*="color:#e4f6cf"]{color:var(--ci-g)!important}
+#motivator#motivator [style*="rgba(255,255,255"]{background:rgba(255,255,255,.06)!important}
+#motivator .mot-raster{grid-template-columns:1fr 190px}
+#motivator .mot-bild{background:rgba(255,255,255,.05)}
+#motivator .mot-bild img{max-width:150px!important}
+#motivator a{color:var(--ci-g)!important}
+#motivator#motivator #b-pointe{background:var(--ci-g)!important;color:#fff!important}
+@media(max-width:760px){#motivator .mot-raster{padding:0 20px;grid-template-columns:1fr}#motivator .fz-hero{padding:22px 16px 20px}#motivator .fz-hero img{max-height:220px}}
 </style>
 </head>
 <body>
@@ -800,7 +830,7 @@ $('lay-handy').onclick = () => { LAY_HANDY = !LAY_HANDY; layoutZeigen(); };
 function zeichne() {
   zeichneMonate();
   bisListe();
-  try { zeichneMotivator(); } catch {}
+  try { zeichneMotivator(); heroFuellen(); } catch {}
   // bei mehreren Einträgen für denselben Monat: den neuesten mit Vorschau nehmen, sonst den neuesten
   const passend = ISSUES.filter((x) => x.title.includes(MONAT)).sort((a, b) => b.number - a.number);
   // neuester Eintrag mit Antwort der Automatik (sonst sähe man z. B. die Warnung „schon ein Fahrzeug eingetragen“ nie), sonst der neueste mit Vorschau
@@ -829,7 +859,7 @@ function zeichne() {
   $('ez-stand').textContent = EINZEL ? 'Ja – Einzelstück' : 'Nein'; $('ez-stand').className = 'badge ' + (EINZEL ? 'vk-ja' : 'vk-nein');
   const dl = [...texte.join(' ').matchAll(/https:\/\/huettlrent\.github\.io\/huettl-des-monats-daten\/c\/[\w-]+\//g)].map((m) => m[0]);
   const fin = dl.filter((u) => u.endsWith('-final/')).pop(), vor = dl.filter((u) => !u.endsWith('-final/')).pop();
-  VORSCHAU_URL = fin || vor || null; VORSCHAU_FINAL = !!fin; layoutsLaden();
+  VORSCHAU_URL = fin || vor || null; VORSCHAU_FINAL = !!fin; layoutsLaden(); heroFuellen();
   const gesperrt = /ist gesperrt/.test(texte.join(' ')) && /ist gesperrt/.test(letzte);
   ['b-frei','b-neu','b-zurueck','b-ueber'].forEach((id) => ($(id).disabled = gesperrt));
   $('b-verkauft').disabled = $('b-einzel').disabled = gesperrt && !AKT.frei;
@@ -1253,6 +1283,17 @@ function begruessung(name) {
     : '';
   return (BEGRUESSUNG = [titel, zusatz]);
 }
+async function heroFuellen() {
+  const el = $('mot-fz'); if (!el) return;
+  let d = null; try { d = await layoutDaten(); } catch {}
+  if (!d || d.alt || !d.e) { el.hidden = true; return; }
+  const e = d.e, eur = (n) => (n == null ? '' : Number(n).toLocaleString('de-DE') + ' €');
+  el.querySelector('img').src = d.bild; el.querySelector('img').alt = e.modell || '';
+  el.querySelector('.fz-titel').textContent = [e.marke, e.modell].filter(Boolean).join(' ') + (e.monatsname ? ' · ' + String(e.monatsname).replace(' 2099', '') : '');
+  el.querySelector('.fz-preis').innerHTML = e.angebotspreis ? `<b>${esc(eur(e.angebotspreis))}</b>${e.uvp ? ` <s>${esc(eur(e.uvp))}</s>` : ''}` : '';
+  el.querySelector('.fz-status').innerHTML = d.ord === 'freigegeben' ? '<span class="fz-chip ok">Freigegeben</span>' : '<span class="fz-chip ent">Entwurf – noch nicht freigegeben</span>';
+  el.hidden = false;
+}
 function zeichneMotivator() {
   const [gruss, wiedersehen] = begruessung(ROLLE || '');
   const monate = monateListe().filter((m) => !istTest(m));
@@ -1279,7 +1320,7 @@ function zeichneMotivator() {
   const bild = huetti(pose, spruch);
   const spezial = bt.heute ? `<div style="margin-top:14px;background:#fff;color:#2A2A2A;border-radius:10px;padding:14px 16px;border:3px solid #FFC20A"><div style="font-size:22px;font-weight:800;color:#2A2A2A!important">${bt.heute[1]} ${esc(bt.heute[2])}</div><div id="ueberraschung" hidden style="margin-top:6px;font-size:17px;color:#2A2A2A!important">${esc(bt.heute[3])}</div><button id="b-ueber" style="margin-top:10px" onclick="document.getElementById('ueberraschung').hidden=false;this.remove();emojiRegen('${bt.heute[4]}')">🎁 Überraschung öffnen</button></div>`
     : bt.morgen ? `<div style="margin-top:14px;border:2px dashed #fff;border-radius:10px;padding:10px 14px;font-weight:700">${bt.morgen[1]} Morgen: ${esc(bt.morgen[2].replace(/^Heute ist /, '').replace(/!$/, ''))} – schau morgen vorbei, es gibt eine kleine Überraschung!</div>` : '';
-  $('motivator').innerHTML = `<div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+  $('motivator').innerHTML = `<div class="fz-hero" id="mot-fz" hidden><div class="fz-kicker">HÜTTL DES MONATS</div><img alt=""><div class="fz-titel"></div><div class="fz-preis"></div><div class="fz-status"></div></div><div class="mot-raster"><div class="mot-text"><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
     <div><div style="font:800 20px system-ui">${esc(gruss)}</div>${wiedersehen ? `<div style="margin-top:2px;font-weight:700;color:#FFC20A">${esc(wiedersehen)}</div>` : ''}${LESEN ? '<div style="margin-top:8px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:6px;padding:8px 12px;font-weight:700">👀 Nur ansehen: Du kannst alles sehen, aber nichts eintragen, ändern oder freigeben.</div>' : ''}
       <div style="margin-top:4px;color:#d8d8d0">${serie ? `<b style="color:#FFC20A">${serie} ${serie === 1 ? 'Monat' : 'Monate'}</b> im Voraus freigegeben${LESEN ? '.' : ' – stark!'}` : LESEN ? 'Hier siehst du den aktuellen Stand.' : 'Los geht’s: der nächste HÜTTL des Monats wartet.'}</div></div>
     ${offen ? `<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:10px 14px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a && a[0] !== '#9a9a94' ? a[0] : '#9a9a94'};border:2px solid rgba(0,0,0,.08);margin-right:8px;vertical-align:-2px"></span><b>Nächster Schritt:</b> ${esc(mName(offen))}${a ? ' – ' + esc(a[1]) : ''}</div>` : '<div style="font-weight:800;color:#7ad34a">✅ Alles im Lot – alle Monate freigegeben!</div>'}
