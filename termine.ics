@@ -26,7 +26,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:hdm-2027-01-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Januar 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Januar 2027 eintragen – da
  nn bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-de
@@ -43,7 +43,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-01-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Januar 2027: letzter Tag für Änderungen (b
  is 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Jan
@@ -67,7 +67,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-01-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Januar 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Januar 2027 auf der Web
  site.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -77,7 +77,7 @@ DTEND;TZID=Europe/Berlin:20270101T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-02-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Februar 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Februar 2027 eintragen – d
  ann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-d
@@ -94,7 +94,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-02-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Februar 2027: letzter Tag für Änderungen (
  bis 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Feb
@@ -118,7 +118,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-02-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Februar 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Februar 2027 auf der We
  bsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -128,7 +128,7 @@ DTEND;TZID=Europe/Berlin:20270201T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-03-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats März 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für März 2027 eintragen – dan
  n bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des
@@ -144,7 +144,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-03-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats März 2027: letzter Tag für Änderungen (bi
  s 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Mä
@@ -168,7 +168,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-03-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats März 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats März 2027 auf der Webs
  ite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -178,7 +178,7 @@ DTEND;TZID=Europe/Berlin:20270301T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-04-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats April 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für April 2027 eintragen – dan
  n bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des
@@ -194,7 +194,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-04-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats April 2027: letzter Tag für Änderungen (bi
  s 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Apr
@@ -218,7 +218,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-04-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats April 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats April 2027 auf der Webs
  ite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -228,7 +228,7 @@ DTEND;TZID=Europe/Berlin:20270401T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-05-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Mai 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Mai 2027 eintragen – dann 
  bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des-m
@@ -244,7 +244,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-05-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Mai 2027: letzter Tag für Änderungen (bis 
  23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Mai
@@ -268,7 +268,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-05-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Mai 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Mai 2027 auf der Websit
  e.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -278,7 +278,7 @@ DTEND;TZID=Europe/Berlin:20270501T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-06-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Juni 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Juni 2027 eintragen – dann
   bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des-
@@ -294,7 +294,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-06-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Juni 2027: letzter Tag für Änderungen (bis
   23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Jun
@@ -318,7 +318,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-06-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Juni 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Juni 2027 auf der Websi
  te.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -328,7 +328,7 @@ DTEND;TZID=Europe/Berlin:20270601T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-07-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Juli 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Juli 2027 eintragen – dann
   bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-des-
@@ -344,7 +344,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-07-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Juli 2027: letzter Tag für Änderungen (bis
   23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Jul
@@ -368,7 +368,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-07-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Juli 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Juli 2027 auf der Websi
  te.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -378,7 +378,7 @@ DTEND;TZID=Europe/Berlin:20270701T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-08-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats August 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für August 2027 eintragen – da
  nn bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-de
@@ -395,7 +395,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-08-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats August 2027: letzter Tag für Änderungen (b
  is 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Aug
@@ -419,7 +419,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-08-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats August 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats August 2027 auf der Web
  site.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -429,7 +429,7 @@ DTEND;TZID=Europe/Berlin:20270801T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-09-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats September 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für September 2027 eintragen –
   dann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl
@@ -446,7 +446,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-09-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats September 2027: letzter Tag für Änderungen
   (bis 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Sep
@@ -470,7 +470,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-09-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats September 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats September 2027 auf der 
  Website.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -480,7 +480,7 @@ DTEND;TZID=Europe/Berlin:20270901T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-10-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Oktober 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Oktober 2027 eintragen – d
  ann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-d
@@ -497,7 +497,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-10-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Oktober 2027: letzter Tag für Änderungen (
  bis 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Okt
@@ -521,7 +521,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-10-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Oktober 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Oktober 2027 auf der We
  bsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -531,7 +531,7 @@ DTEND;TZID=Europe/Berlin:20271001T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-11-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats November 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für November 2027 eintragen – 
  dann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-
@@ -548,7 +548,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-11-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats November 2027: letzter Tag für Änderungen 
  (bis 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Nov
@@ -572,7 +572,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-11-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats November 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats November 2027 auf der W
  ebsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
@@ -582,7 +582,7 @@ DTEND;TZID=Europe/Berlin:20271101T003000
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-12-empfohlen@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:HÜTTL des Monats Dezember 2027: Eintragen empfohlen (noch offen)
 DESCRIPTION:Bitte bis heute das Fahrzeug für Dezember 2027 eintragen – 
  dann bleibt genug Zeit zum Prüfen.\nhttps://huettlrent.github.io/huettl-
@@ -599,7 +599,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-12-ablauf@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:⏰ HÜTTL des Monats Dezember 2027: letzter Tag für Änderungen 
  (bis 23:59) (noch offen)
 DESCRIPTION:Heute bis 23:59 Uhr eintragen und freigeben. Ab morgen ist Dez
@@ -623,7 +623,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hdm-2027-12-live@huettl-des-monats
-DTSTAMP:20261211T230740Z
+DTSTAMP:20261211T233931Z
 SUMMARY:🟢 HÜTTL des Monats Dezember 2027 geht live (00:01)
 DESCRIPTION:Ab 00:01 Uhr ist der HÜTTL des Monats Dezember 2027 auf der W
  ebsite.\nhttps://huettlrent.github.io/huettl-des-monats-daten/dashboard/
